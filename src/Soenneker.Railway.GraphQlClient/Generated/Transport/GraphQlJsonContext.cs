@@ -482,6 +482,8 @@ namespace Soenneker.Railway.GraphQlClient;
 [JsonSerializable(typeof(GraphQlResponse<DeploymentInstanceExecutionInput>))]
 [JsonSerializable(typeof(DeploymentInstanceExecutionListInput))]
 [JsonSerializable(typeof(GraphQlResponse<DeploymentInstanceExecutionListInput>))]
+[JsonSerializable(typeof(DeploymentInstanceExecutionTrigger))]
+[JsonSerializable(typeof(GraphQlResponse<DeploymentInstanceExecutionTrigger>))]
 [JsonSerializable(typeof(DeploymentInstanceStatus))]
 [JsonSerializable(typeof(GraphQlResponse<DeploymentInstanceStatus>))]
 [JsonSerializable(typeof(DeploymentListInput))]

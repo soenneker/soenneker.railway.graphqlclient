@@ -19,11 +19,32 @@ public sealed partial class DeploymentInstanceExecution : Node
     [JsonPropertyName("deploymentMeta")]
     public System.Text.Json.JsonElement DeploymentMeta { get; init; }
 
+    [JsonPropertyName("exitCode")]
+    public int? ExitCode { get; init; }
+
     [JsonPropertyName("id")]
     public string Id { get; init; } = null!;
 
+    /// <summary>
+    /// The occurrence this execution was for. createdAt is when it started.
+    /// </summary>
+    [JsonPropertyName("scheduledFor")]
+    public DateTimeOffset? ScheduledFor { get; init; }
+
     [JsonPropertyName("status")]
     public DeploymentInstanceStatus Status { get; init; }
+
+    /// <summary>
+    /// What qualifies status: why it was SKIPPED (overlap, missed, refused), or a CRASHED timeout.
+    /// </summary>
+    [JsonPropertyName("statusReason")]
+    public string? StatusReason { get; init; }
+
+    /// <summary>
+    /// What started this execution: its schedule, or Run now.
+    /// </summary>
+    [JsonPropertyName("trigger")]
+    public DeploymentInstanceExecutionTrigger? Trigger { get; init; }
 
     [JsonPropertyName("updatedAt")]
     public DateTimeOffset UpdatedAt { get; init; }

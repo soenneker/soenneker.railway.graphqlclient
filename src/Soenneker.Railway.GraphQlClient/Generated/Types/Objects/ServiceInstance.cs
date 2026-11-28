@@ -170,6 +170,12 @@ public sealed partial class ServiceInstance : Node
     [JsonPropertyName("upstreamUrl")]
     public string? UpstreamUrl { get; init; }
 
+    /// <summary>
+    /// For a cron service run by a VM deployment: how many seconds after each scheduled time its runs start, the same on every run. Null otherwise.
+    /// </summary>
+    [JsonPropertyName("vmCronPhaseSeconds")]
+    public int? VmCronPhaseSeconds { get; init; }
+
     [JsonPropertyName("watchPatterns")]
     public List<string> WatchPatterns { get; init; } = [];
 

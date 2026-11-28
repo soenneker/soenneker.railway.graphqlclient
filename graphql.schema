@@ -198,6 +198,7 @@ enum ActiveProjectFeatureFlag {
   PLACEHOLDER
   RBS_VOLUMES
   TRACING_AUTO_INSTRUMENTATION
+  VM_CRON
   VM_NEW_SERVICES
   VM_VOLUMES
   VOLUME_AUTO_GROW
@@ -1667,8 +1668,21 @@ type DeploymentInstanceExecution implements Node {
   createdAt: DateTime!
   deploymentId: String!
   deploymentMeta: DeploymentMeta!
+  exitCode: Int
   id: ID!
+  """
+  The occurrence this execution was for. createdAt is when it started.
+  """
+  scheduledFor: DateTime
   status: DeploymentInstanceStatus!
+  """
+  What qualifies status: why it was SKIPPED (overlap, missed, refused), or a CRASHED timeout.
+  """
+  statusReason: String
+  """
+  What started this execution: its schedule, or Run now.
+  """
+  trigger: DeploymentInstanceExecutionTrigger
   updatedAt: DateTime!
 }
 
@@ -1683,6 +1697,11 @@ input DeploymentInstanceExecutionInput {
 input DeploymentInstanceExecutionListInput {
   environmentId: String!
   serviceId: String!
+}
+
+enum DeploymentInstanceExecutionTrigger {
+  MANUAL
+  SCHEDULED
 }
 
 enum DeploymentInstanceStatus {
@@ -7009,6 +7028,10 @@ type ServiceInstance implements Node {
   tracingEnabled: Boolean!
   updatedAt: DateTime!
   upstreamUrl: String
+  """
+  For a cron service run by a VM deployment: how many seconds after each scheduled time its runs start, the same on every run. Null otherwise.
+  """
+  vmCronPhaseSeconds: Int
   watchPatterns: [String!]!
 }
 

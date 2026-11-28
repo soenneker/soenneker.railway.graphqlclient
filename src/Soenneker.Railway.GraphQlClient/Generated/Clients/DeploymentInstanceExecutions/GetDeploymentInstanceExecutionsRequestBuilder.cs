@@ -22,7 +22,7 @@ public sealed partial class GetDeploymentInstanceExecutionsRequestBuilder
     /// </summary>
     public ValueTask<GraphQlResponse<GetDeploymentInstanceExecutionsData>> Execute(GetDeploymentInstanceExecutionsVariables request, CancellationToken cancellationToken = default)
     {
-        const string gqlQuery = @"query GetDeploymentInstanceExecutions($after: String, $before: String, $first: Int, $input: DeploymentInstanceExecutionListInput!, $last: Int) { deploymentInstanceExecutions(after: $after, before: $before, first: $first, input: $input, last: $last) { edges { cursor node { completedAt createdAt deploymentId deploymentMeta id status updatedAt } } pageInfo { endCursor hasNextPage hasPreviousPage startCursor } } }";
+        const string gqlQuery = @"query GetDeploymentInstanceExecutions($after: String, $before: String, $first: Int, $input: DeploymentInstanceExecutionListInput!, $last: Int) { deploymentInstanceExecutions(after: $after, before: $before, first: $first, input: $input, last: $last) { edges { cursor node { completedAt createdAt deploymentId deploymentMeta exitCode id scheduledFor status statusReason trigger updatedAt } } pageInfo { endCursor hasNextPage hasPreviousPage startCursor } } }";
         return _graphQlClient.Execute<GetDeploymentInstanceExecutionsData>(gqlQuery, request, cancellationToken);
     }
 
