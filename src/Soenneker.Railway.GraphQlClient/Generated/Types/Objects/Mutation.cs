@@ -236,6 +236,12 @@ public sealed partial class Mutation
     public CloudAgentTaskHandle CloudAgentTaskDispatch { get; init; } = null!;
 
     /// <summary>
+    /// Publish what the task's agent offered to publish (see cloudAgentTask's `publish`): create a GitHub repository owned by the caller, push the agent's workspace to it, create the Railway service the agent configured, and deploy. The same as the Publish button in the agent's chat. Returns once the publish has started; poll cloudAgentTask's `publish` for the outcome.
+    /// </summary>
+    [JsonPropertyName("cloudAgentTaskPublish")]
+    public CloudAgentTaskPublish CloudAgentTaskPublish { get; init; } = null!;
+
+    /// <summary>
     /// Recover the latest task response from the agent. May wake the VM.
     /// </summary>
     [JsonPropertyName("cloudAgentTaskRecover")]

@@ -142,6 +142,7 @@ enum ActivePlatformFlag {
   DEV_STUDIO_ANON_PROVISIONS
   DOMAIN_RECONCILE_KILLSWITCH
   EMAIL_FORWARDING_KILLSWITCH
+  EMAIL_LOGIN_EIGHT_DIGIT_CODES
   ENVIRONMENT_PATCH_ARCHIVE_PRODUCE
   ENVIRONMENT_PATCH_ARCHIVE_READ
   ENVIRONMENT_PATCH_ARCHIVE_READ_SIMULATE
@@ -1195,6 +1196,47 @@ type CloudAgentTaskProgress {
   updatedAt: String!
 }
 
+"""
+The agent's offer to publish its workspace as a GitHub repository and a Railway service, and how its publish went.
+"""
+type CloudAgentTaskPublish {
+  error: String
+  """
+  The repository and service name the agent asked for; the agent's own name when absent.
+  """
+  name: String
+  """
+  Whether the repository is created private.
+  """
+  private: Boolean!
+  """
+  The repository, as owner/name, once published.
+  """
+  repo: String
+  serviceId: ID
+  serviceName: String
+  status: CloudAgentTaskPublishStatus!
+}
+
+enum CloudAgentTaskPublishStatus {
+  """
+  The last publish failed; `error` says why.
+  """
+  FAILED
+  """
+  The agent offered to publish its workspace and it hasn't been published since. Publish it with cloudAgentTaskPublish.
+  """
+  OFFERED
+  """
+  Published: the repository exists and the service was created, and its first deploy started.
+  """
+  PUBLISHED
+  """
+  A publish is running.
+  """
+  PUBLISHING
+}
+
 input CloudAgentTaskRespondInput {
   action: CloudAgentTaskInteractionAction!
   """
@@ -1236,6 +1278,10 @@ type CloudAgentTaskResult {
   """
   pendingInteractions: [CloudAgentTaskInteraction!]!
   progress: CloudAgentTaskProgress
+  """
+  The agent's offer to publish its workspace, made with its publish-workspace tool, and how the publish went. Null when it made none.
+  """
+  publish: CloudAgentTaskPublish
   reasoningEffort: String
   sessionId: String!
   sessionState: String
@@ -3033,7 +3079,7 @@ type Mutation {
   """
   Duplicate a running cloud agent. With sessionId, the new agent keeps that chat and its history; without it, it starts with no chats.
   """
-  cloudAgentFork(id: ID!, name: String, sessionId: String, variables: JSON): CloudAgent!
+  cloudAgentFork(id: ID!, name: String, prompt: String, sessionId: String, variables: JSON): CloudAgent!
   """
   Mint a short-lived (5m) JWT for the agent's harness WebSocket (see agentWsUrl). The in-VM gate verifies signature/exp/aud and pins it to this agent. Mint one per dial; the token only has to survive the upgrade.
   """
@@ -3062,6 +3108,10 @@ type Mutation {
   Start a task and return its handle. Creates a fresh agent by default; replyToTaskId continues the original conversation.
   """
   cloudAgentTaskDispatch(input: CloudAgentTaskDispatchInput!): CloudAgentTaskHandle!
+  """
+  Publish what the task's agent offered to publish (see cloudAgentTask's `publish`): create a GitHub repository owned by the caller, push the agent's workspace to it, create the Railway service the agent configured, and deploy. The same as the Publish button in the agent's chat. Returns once the publish has started; poll cloudAgentTask's `publish` for the outcome.
+  """
+  cloudAgentTaskPublish(taskId: String!): CloudAgentTaskPublish!
   """
   Recover the latest task response from the agent. May wake the VM.
   """
@@ -4537,6 +4587,7 @@ enum PlatformFeatureFlag {
   DEV_STUDIO_ANON_PROVISIONS
   DOMAIN_RECONCILE_KILLSWITCH
   EMAIL_FORWARDING_KILLSWITCH
+  EMAIL_LOGIN_EIGHT_DIGIT_CODES
   ENVIRONMENT_PATCH_ARCHIVE_PRODUCE
   ENVIRONMENT_PATCH_ARCHIVE_READ
   ENVIRONMENT_PATCH_ARCHIVE_READ_SIMULATE

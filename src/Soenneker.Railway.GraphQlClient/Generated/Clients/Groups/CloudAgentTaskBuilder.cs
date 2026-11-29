@@ -15,6 +15,8 @@ public sealed partial class CloudAgentTaskBuilder
 
     public CloudAgentTaskDispatchRequestBuilder Dispatch => new CloudAgentTaskDispatchRequestBuilder(_graphQlClient);
 
+    public CloudAgentTaskPublishRequestBuilder Publish => new CloudAgentTaskPublishRequestBuilder(_graphQlClient);
+
     public CloudAgentTaskRecoverRequestBuilder Recover => new CloudAgentTaskRecoverRequestBuilder(_graphQlClient);
 
     public CloudAgentTaskRespondRequestBuilder Respond => new CloudAgentTaskRespondRequestBuilder(_graphQlClient);

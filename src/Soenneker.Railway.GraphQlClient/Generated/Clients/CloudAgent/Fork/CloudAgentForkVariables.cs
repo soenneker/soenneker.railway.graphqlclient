@@ -15,6 +15,9 @@ public sealed class CloudAgentForkVariables
     [JsonPropertyName("name")]
     public string? Name { get; init; }
 
+    [JsonPropertyName("prompt")]
+    public string? Prompt { get; init; }
+
     [JsonPropertyName("sessionId")]
     public string? SessionId { get; init; }
 

@@ -43,6 +43,12 @@ public sealed partial class CloudAgentTaskResult
     [JsonPropertyName("progress")]
     public CloudAgentTaskProgress? Progress { get; init; }
 
+    /// <summary>
+    /// The agent's offer to publish its workspace, made with its publish-workspace tool, and how the publish went. Null when it made none.
+    /// </summary>
+    [JsonPropertyName("publish")]
+    public CloudAgentTaskPublish? Publish { get; init; }
+
     [JsonPropertyName("reasoningEffort")]
     public string? ReasoningEffort { get; init; }
 
