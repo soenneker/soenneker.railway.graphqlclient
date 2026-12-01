@@ -13,13 +13,19 @@ public enum ActiveProjectFeatureFlag
 
     TRACINGAUTOINSTRUMENTATION,
 
+    VERIFIERS,
+
     VMCRON,
 
     VMNEWSERVICES,
 
+    VMPREDEPLOY,
+
     VMVOLUMES,
 
     VOLUMEAUTOGROW,
+
+    VULNPATCHVOLUMEGROW,
 
     WEBSITES
 
