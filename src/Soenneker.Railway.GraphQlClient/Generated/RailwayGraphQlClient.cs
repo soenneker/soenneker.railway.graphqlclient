@@ -150,6 +150,10 @@ public sealed partial class RailwayGraphQlClient
     public ProjectBuilder Project => new ProjectBuilder(_graphQlClient);
 
     /// <summary>
+    /// Builds and executes grouped requests for the 'railql' resource.</summary>
+    public RailqlBuilder Railql => new RailqlBuilder(_graphQlClient);
+
+    /// <summary>
     /// Builds and executes grouped requests for the 'railway' resource.</summary>
     public RailwayBuilder Railway => new RailwayBuilder(_graphQlClient);
 

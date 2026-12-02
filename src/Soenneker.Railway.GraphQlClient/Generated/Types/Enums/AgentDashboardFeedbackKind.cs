@@ -7,6 +7,8 @@ public enum AgentDashboardFeedbackKind
 {
     Feedback,
 
+    Leaving,
+
     Problem
 
 }

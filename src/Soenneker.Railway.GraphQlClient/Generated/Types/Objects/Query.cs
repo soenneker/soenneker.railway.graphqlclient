@@ -626,6 +626,24 @@ public sealed partial class Query
     public PublicStats PublicStats { get; init; } = null!;
 
     /// <summary>
+    /// Evaluates a RailQL expression over an environment. A query that fails to compile, resolve or run is an error with `extensions.code` `RAILQL_QUERY_ERROR` and its problems in `extensions.diagnostics`, each shaped like `RailqlDiagnostic`. A caller without RailQL gets `RAILQL_NOT_ENABLED`
+    /// </summary>
+    [JsonPropertyName("railqlQuery")]
+    public RailqlResult RailqlQuery { get; init; } = null!;
+
+    /// <summary>
+    /// The metrics and event sources a RailQL query against this environment may reference
+    /// </summary>
+    [JsonPropertyName("railqlSchema")]
+    public RailqlSchema RailqlSchema { get; init; } = null!;
+
+    /// <summary>
+    /// Compiles a RailQL query and resolves its names without running it. Problems with the query come back in `diagnostics`, not as an error
+    /// </summary>
+    [JsonPropertyName("railqlValidate")]
+    public RailqlValidation RailqlValidate { get; init; } = null!;
+
+    /// <summary>
     /// Get a Railway domain by ID
     /// </summary>
     [JsonPropertyName("railwayDomain")]

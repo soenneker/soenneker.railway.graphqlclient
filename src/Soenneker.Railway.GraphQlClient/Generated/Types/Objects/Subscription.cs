@@ -74,6 +74,12 @@ public sealed partial class Subscription
     public NotificationDeliveryUpdate NotificationDeliveryUpdated { get; init; } = null!;
 
     /// <summary>
+    /// Tails a Rows-typed RailQL query: the requested page first, then rows as they arrive. A row that lands up to 60 s, and within 5 000 rows, behind the tail's position (producer clocks, spans written when they end) comes later and older than rows already sent, so insert by timestamp; later or further back it is not sent. Every page's `cursors.newest` is the tail's position, past every row sent and every range read through, to resume from. Completes after 10 minutes; ends with an error after three failed polls in a row. An account can have 5 tails open at once by default; one more fails with the error code `RAILQL_TAIL_LIMIT` until one ends
+    /// </summary>
+    [JsonPropertyName("railqlRows")]
+    public RailqlRowsResult RailqlRows { get; init; } = null!;
+
+    /// <summary>
     /// Subscribe to migration progress updates for a volume
     /// </summary>
     [JsonPropertyName("replicationProgress")]

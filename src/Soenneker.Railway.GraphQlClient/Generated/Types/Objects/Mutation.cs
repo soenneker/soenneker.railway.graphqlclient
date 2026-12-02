@@ -182,6 +182,12 @@ public sealed partial class Mutation
     public CloudAgentDeployResult CloudAgentDeploy { get; init; } = null!;
 
     /// <summary>
+    /// Report how long a chat flow took on the client. Fire and forget: the result carries nothing.
+    /// </summary>
+    [JsonPropertyName("cloudAgentExperienceReport")]
+    public bool CloudAgentExperienceReport { get; init; }
+
+    /// <summary>
     /// Send lightweight agent feedback to Railway. Returns the report ID after delivery.
     /// </summary>
     [JsonPropertyName("cloudAgentFeedbackCreate")]
