@@ -434,7 +434,7 @@ public sealed partial class Query
     public List<MetricsResult> Metrics { get; init; } = [];
 
     /// <summary>
-    /// Cloud agents you own, across every project and environment you can reach. Answers "where are my agents" in one request; `cloudAgents` needs one call per environment. Machine fields (`status`, `domain`, `domains`) read the last observed state in batched queries, so selecting them across many environments is fine.
+    /// Cloud agents you own, across every project and environment you can reach. The dashboard can also request workspace Scratchpad agents. Answers "where are my agents" in one request; `cloudAgents` needs one call per environment. Machine fields (`status`, `domain`, `domains`) read the last observed state in batched queries, so selecting them across many environments is fine.
     /// </summary>
     [JsonPropertyName("myCloudAgents")]
     public List<CloudAgent> MyCloudAgents { get; init; } = [];

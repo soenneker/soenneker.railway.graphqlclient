@@ -24,6 +24,12 @@ public sealed partial class CloudAgentSnapshotInput
     [JsonPropertyName("sessionName")]
     public string? SessionName { get; init; }
 
+    /// <summary>
+    /// Who did the session's work when it wasn't the harness: local-agent. Kept only from a member with LOCAL_AGENT_EXPRESS.
+    /// </summary>
+    [JsonPropertyName("source")]
+    public string? Source { get; init; }
+
     [JsonPropertyName("state")]
     public string State { get; init; } = null!;
 

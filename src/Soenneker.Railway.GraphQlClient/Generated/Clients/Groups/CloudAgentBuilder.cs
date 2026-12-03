@@ -13,6 +13,8 @@ public sealed partial class CloudAgentBuilder
 
     public CloudAgentCheckpointBuilder Checkpoint => new CloudAgentCheckpointBuilder(_graphQlClient);
 
+    public CloudAgentScratchpadBuilder Scratchpad => new CloudAgentScratchpadBuilder(_graphQlClient);
+
     public CloudAgentTaskBuilder Task => new CloudAgentTaskBuilder(_graphQlClient);
 
     public CloudAgentArchiveRequestBuilder Archive => new CloudAgentArchiveRequestBuilder(_graphQlClient);

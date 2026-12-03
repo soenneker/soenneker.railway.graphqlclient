@@ -200,7 +200,7 @@ public sealed partial class Mutation
     public CloudAgent CloudAgentFork { get; init; } = null!;
 
     /// <summary>
-    /// Mint a short-lived (5m) JWT for the agent's harness WebSocket (see agentWsUrl). The in-VM gate verifies signature/exp/aud and pins it to this agent. Mint one per dial; the token only has to survive the upgrade.
+    /// A token for the agent's harness gate: its WebSocket (see agentWsUrl) and its HTTP endpoints on the same host. It is valid for 5 minutes, and any request made before then can reuse it.
     /// </summary>
     [JsonPropertyName("cloudAgentHarnessToken")]
     public string CloudAgentHarnessToken { get; init; } = null!;
@@ -210,6 +210,18 @@ public sealed partial class Mutation
     /// </summary>
     [JsonPropertyName("cloudAgentMarkSeen")]
     public bool CloudAgentMarkSeen { get; init; }
+
+    /// <summary>
+    /// Create an agent in a workspace's Scratchpad.
+    /// </summary>
+    [JsonPropertyName("cloudAgentScratchpadCreate")]
+    public CloudAgent CloudAgentScratchpadCreate { get; init; } = null!;
+
+    /// <summary>
+    /// Promote a draft to a workspace project without deploying it.
+    /// </summary>
+    [JsonPropertyName("cloudAgentScratchpadPromote")]
+    public CloudAgent CloudAgentScratchpadPromote { get; init; } = null!;
 
     /// <summary>
     /// Set a session's title, shown over its generated one. An empty title clears it.

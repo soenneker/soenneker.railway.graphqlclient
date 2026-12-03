@@ -29,7 +29,7 @@ public sealed partial class SandboxCreateInput
     public List<SandboxDomainInput>? PublicDomains { get; init; }
 
     /// <summary>
-    /// Region to place the sandbox in (e.g. us-west2, us-east4-eqdc4a). Defaults to the platform default region when omitted.
+    /// Region to place the sandbox in (e.g. us-west2, us-east4-eqdc4a). Defaults to the workspace's preferred region when it can host sandboxes, else the platform default region.
     /// </summary>
     [JsonPropertyName("region")]
     public string? Region { get; init; }

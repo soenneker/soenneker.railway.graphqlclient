@@ -20,7 +20,7 @@ public sealed partial class SandboxTemplateInput
     public string? Name { get; init; }
 
     /// <summary>
-    /// Placement region for the build sandbox. The resulting checkpoint lives in this region, and sandboxes created from the template boot there. Defaults to the platform default; only the cold build consults it (a built template's own region wins).
+    /// Placement region for the build sandbox. The resulting checkpoint lives in this region, and sandboxes created from the template boot there. Defaults to the workspace's preferred region when it can host sandboxes, else the platform default; only the cold build consults it (a built template's own region wins).
     /// </summary>
     [JsonPropertyName("region")]
     public string? Region { get; init; }

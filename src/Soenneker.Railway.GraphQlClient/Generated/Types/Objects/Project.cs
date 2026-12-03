@@ -68,6 +68,9 @@ public sealed partial class Project : Node
     [JsonPropertyName("isPublic")]
     public bool IsPublic { get; init; }
 
+    [JsonPropertyName("isScratchpad")]
+    public bool IsScratchpad { get; init; }
+
     [JsonPropertyName("isTempProject")]
     public bool IsTempProject { get; init; }
 

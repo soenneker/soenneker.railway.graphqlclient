@@ -10,7 +10,7 @@ namespace Soenneker.Railway.GraphQlClient;
 public sealed partial class CloudAgentHarnessTokenData
 {
     /// <summary>
-    /// Mint a short-lived (5m) JWT for the agent's harness WebSocket (see agentWsUrl). The in-VM gate verifies signature/exp/aud and pins it to this agent. Mint one per dial; the token only has to survive the upgrade.
+    /// A token for the agent's harness gate: its WebSocket (see agentWsUrl) and its HTTP endpoints on the same host. It is valid for 5 minutes, and any request made before then can reuse it.
     /// </summary>
     [JsonPropertyName("cloudAgentHarnessToken")]
     public string CloudAgentHarnessToken { get; init; } = null!;

@@ -147,8 +147,6 @@ public enum PlatformFeatureFlag
 
     UPDATEDVMQUERIES,
 
-    USAGECHREADS,
-
     VERIFIERS,
 
     VMCOUPONMIGRATION,

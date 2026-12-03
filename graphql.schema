@@ -94,8 +94,8 @@ enum ActiveFeatureFlag {
   CLOUD_AGENT_ROOTFS_SIZE
   CONNECTOR_TUNNELS
   CS_MCP_EXPRESS
+  LOCAL_AGENT_EXPRESS
   MAGIC_CONFIG
-  MANAGED_DATABASE_EDIT_WARNING
   PRIORITY_BOARDING
   RAILQL
   RAILWAY_AGENT_DASHBOARD
@@ -177,7 +177,6 @@ enum ActivePlatformFlag {
   STRIPE_WEBHOOK_DISPUTE_CANCELLATION
   TRIAL_RELAY_MODEL_ALLOWLIST_KILLSWITCH
   UPDATED_VM_QUERIES
-  USAGE_CH_READS
   VERIFIERS
   VM_COUPON_MIGRATION
   VM_ROLLOUT_EVACUATE
@@ -193,10 +192,7 @@ enum ActiveProjectFeatureFlag {
   RBS_VOLUMES
   TRACING_AUTO_INSTRUMENTATION
   VERIFIERS
-  VM_CRON
-  VM_NEW_SERVICES
-  VM_PRE_DEPLOY
-  VM_VOLUMES
+  VM_CONFORMANCE_PROJECT
   VOLUME_AUTO_GROW
   VULN_PATCH_VOLUME_GROW
   WEBSITES
@@ -208,6 +204,7 @@ enum ActiveServiceFeatureFlag {
   PLACEHOLDER
   SKIPPED_BUILDS
   USE_DEPLOYMENT_VMS
+  VM_CONFORMANCE_SERVICE
 }
 
 type AdoptionInfo implements Node {
@@ -859,6 +856,14 @@ type CloudAgentRepository {
   repo: String!
 }
 
+input CloudAgentScratchpadCreateInput {
+  agentDefinition: String
+  contextKeys: [String!]
+  name: String
+  source: CloudAgentSourceInput
+  workspaceId: String!
+}
+
 """
 The state of one coding agent session in a cloud agent.
 """
@@ -878,6 +883,10 @@ type CloudAgentSnapshot {
   Durable console session name the harness ran inside. Null on older VMs that don't report it.
   """
   sessionName: String
+  """
+  Who did this session's work when it wasn't the harness: local-agent, a Local Agent's turns imported into the transcript. Null for the harness's own sessions.
+  """
+  source: String
   """
   One of: unknown, working, waiting, idle, failed, done.
   """
@@ -902,6 +911,10 @@ input CloudAgentSnapshotInput {
   prompt: String
   sessionId: String!
   sessionName: String
+  """
+  Who did the session's work when it wasn't the harness: local-agent. Kept only from a member with LOCAL_AGENT_EXPRESS.
+  """
+  source: String
   state: String!
   taskId: String
   terminal: Boolean!
@@ -3108,13 +3121,21 @@ type Mutation {
   """
   cloudAgentFork(id: ID!, name: String, prompt: String, sessionId: String, variables: JSON): CloudAgent!
   """
-  Mint a short-lived (5m) JWT for the agent's harness WebSocket (see agentWsUrl). The in-VM gate verifies signature/exp/aud and pins it to this agent. Mint one per dial; the token only has to survive the upgrade.
+  A token for the agent's harness gate: its WebSocket (see agentWsUrl) and its HTTP endpoints on the same host. It is valid for 5 minutes, and any request made before then can reuse it.
   """
   cloudAgentHarnessToken(environmentId: String!, id: ID!): String!
   """
   Mark the agent's finished and failed sessions as seen, or only sessionId's. Requires permission to manage the agent.
   """
   cloudAgentMarkSeen(cloudAgentId: ID!, sessionId: String): Boolean!
+  """
+  Create an agent in a workspace's Scratchpad.
+  """
+  cloudAgentScratchpadCreate(input: CloudAgentScratchpadCreateInput!): CloudAgent!
+  """
+  Promote a draft to a workspace project without deploying it.
+  """
+  cloudAgentScratchpadPromote(id: String!, name: String): CloudAgent!
   """
   Set a session's title, shown over its generated one. An empty title clears it.
   """
@@ -4656,7 +4677,6 @@ enum PlatformFeatureFlag {
   STRIPE_WEBHOOK_DISPUTE_CANCELLATION
   TRIAL_RELAY_MODEL_ALLOWLIST_KILLSWITCH
   UPDATED_VM_QUERIES
-  USAGE_CH_READS
   VERIFIERS
   VM_COUPON_MIGRATION
   VM_ROLLOUT_EVACUATE
@@ -4893,6 +4913,7 @@ type Project implements Node {
   groups(after: String, before: String, first: Int, last: Int): ProjectGroupsConnection!
   id: ID!
   isPublic: Boolean!
+  isScratchpad: Boolean!
   isTempProject: Boolean!
   members: [ProjectMember!]!
   name: String!
@@ -5641,7 +5662,7 @@ type Query {
   """
   metrics(averagingWindowSeconds: Int, endDate: DateTime, environmentId: String, groupBy: [MetricTag!], includeDeleted: Boolean, measurements: [MetricMeasurement!]!, pluginId: String @deprecated(reason: "Plugins have been removed"), projectId: String, sampleRateSeconds: Int, serviceId: String, startDate: DateTime!, teamId: String @deprecated(reason: "Use workspaceId instead - teams are now workspaces"), volumeId: String, volumeInstanceExternalId: String, workspaceId: String): [MetricsResult!]!
   """
-  Cloud agents you own, across every project and environment you can reach. Answers "where are my agents" in one request; `cloudAgents` needs one call per environment. Machine fields (`status`, `domain`, `domains`) read the last observed state in batched queries, so selecting them across many environments is fine.
+  Cloud agents you own, across every project and environment you can reach. The dashboard can also request workspace Scratchpad agents. Answers "where are my agents" in one request; `cloudAgents` needs one call per environment. Machine fields (`status`, `domain`, `domains`) read the last observed state in batched queries, so selecting them across many environments is fine.
   """
   myCloudAgents(archived: Boolean): [CloudAgent!]!
   """
@@ -6645,7 +6666,7 @@ type RailqlSeries {
   """
   labels: [RailqlLabel!]!
   """
-  Aligned to the result's timestamps; null is a gap; a number, or for a Histogram a distribution {count, sum, min, max, zeros, buckets}
+  Aligned to the result's timestamps; null is a gap; a number, or for a Histogram a distribution {type: "exponential", count, sum, min, max, scale, factor, zeroThreshold, zeroCount, positive, negative} (bucket i covers (factor·2^(i/2^scale), factor·2^((i+1)/2^scale)], positive and negative values apart, [index, count] pairs) or {type: "explicit", count, sum, min, max, bounds, counts} (bucket i covers (bounds[i-1], bounds[i]]); sum, min and max are null when unknown
   """
   values: [JSON]!
 }
@@ -7121,7 +7142,7 @@ input SandboxCreateInput {
   """
   publicDomains: [SandboxDomainInput!]
   """
-  Region to place the sandbox in (e.g. us-west2, us-east4-eqdc4a). Defaults to the platform default region when omitted.
+  Region to place the sandbox in (e.g. us-west2, us-east4-eqdc4a). Defaults to the workspace's preferred region when it can host sandboxes, else the platform default region.
   """
   region: String
   """
@@ -7289,7 +7310,7 @@ input SandboxTemplateInput {
   """
   name: String
   """
-  Placement region for the build sandbox. The resulting checkpoint lives in this region, and sandboxes created from the template boot there. Defaults to the platform default; only the cold build consults it (a built template's own region wins).
+  Placement region for the build sandbox. The resulting checkpoint lives in this region, and sandboxes created from the template boot there. Defaults to the workspace's preferred region when it can host sandboxes, else the platform default; only the cold build consults it (a built template's own region wins).
   """
   region: String
   """

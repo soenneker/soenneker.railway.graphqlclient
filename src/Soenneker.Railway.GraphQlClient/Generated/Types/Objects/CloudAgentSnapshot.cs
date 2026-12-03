@@ -37,6 +37,12 @@ public sealed partial class CloudAgentSnapshot
     public string? SessionName { get; init; }
 
     /// <summary>
+    /// Who did this session's work when it wasn't the harness: local-agent, a Local Agent's turns imported into the transcript. Null for the harness's own sessions.
+    /// </summary>
+    [JsonPropertyName("source")]
+    public string? Source { get; init; }
+
+    /// <summary>
     /// One of: unknown, working, waiting, idle, failed, done.
     /// </summary>
     [JsonPropertyName("state")]

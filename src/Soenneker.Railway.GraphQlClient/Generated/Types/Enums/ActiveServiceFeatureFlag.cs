@@ -13,6 +13,8 @@ public enum ActiveServiceFeatureFlag
 
     SKIPPEDBUILDS,
 
-    USEDEPLOYMENTVMS
+    USEDEPLOYMENTVMS,
+
+    VMCONFORMANCESERVICE
 
 }

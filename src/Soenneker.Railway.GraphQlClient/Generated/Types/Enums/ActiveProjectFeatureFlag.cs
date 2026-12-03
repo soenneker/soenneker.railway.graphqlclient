@@ -15,13 +15,7 @@ public enum ActiveProjectFeatureFlag
 
     VERIFIERS,
 
-    VMCRON,
-
-    VMNEWSERVICES,
-
-    VMPREDEPLOY,
-
-    VMVOLUMES,
+    VMCONFORMANCEPROJECT,
 
     VOLUMEAUTOGROW,
 

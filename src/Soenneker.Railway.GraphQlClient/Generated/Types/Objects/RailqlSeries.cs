@@ -17,7 +17,7 @@ public sealed partial class RailqlSeries
     public List<RailqlLabel> Labels { get; init; } = [];
 
     /// <summary>
-    /// Aligned to the result's timestamps; null is a gap; a number, or for a Histogram a distribution {count, sum, min, max, zeros, buckets}
+    /// Aligned to the result's timestamps; null is a gap; a number, or for a Histogram a distribution {type: "exponential", count, sum, min, max, scale, factor, zeroThreshold, zeroCount, positive, negative} (bucket i covers (factor·2^(i/2^scale), factor·2^((i+1)/2^scale)], positive and negative values apart, [index, count] pairs) or {type: "explicit", count, sum, min, max, bounds, counts} (bucket i covers (bounds[i-1], bounds[i]]); sum, min and max are null when unknown
     /// </summary>
     [JsonPropertyName("values")]
     public List<System.Text.Json.JsonElement> Values { get; init; } = [];
