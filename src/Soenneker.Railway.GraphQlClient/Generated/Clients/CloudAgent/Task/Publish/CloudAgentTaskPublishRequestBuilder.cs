@@ -22,7 +22,7 @@ public sealed partial class CloudAgentTaskPublishRequestBuilder
     /// </summary>
     public ValueTask<GraphQlResponse<CloudAgentTaskPublishData>> Execute(CloudAgentTaskPublishVariables request, CancellationToken cancellationToken = default)
     {
-        const string gqlQuery = @"mutation CloudAgentTaskPublish($taskId: String!) { cloudAgentTaskPublish(taskId: $taskId) { error name private repo serviceId serviceName status } }";
+        const string gqlQuery = @"mutation CloudAgentTaskPublish($taskId: String!) { cloudAgentTaskPublish(taskId: $taskId) { error fixUrl name private repo serviceId serviceName status } }";
         return _graphQlClient.Execute<CloudAgentTaskPublishData>(gqlQuery, request, cancellationToken);
     }
 

@@ -10,6 +10,9 @@ namespace Soenneker.Railway.GraphQlClient;
 /// </summary>
 public sealed class VolumeInstanceBackupRestoreVariables
 {
+    [JsonPropertyName("destination")]
+    public VolumeInstanceBackupRestoreDestination? Destination { get; init; }
+
     [JsonPropertyName("replicaServiceIds")]
     public List<string>? ReplicaServiceIds { get; init; }
 

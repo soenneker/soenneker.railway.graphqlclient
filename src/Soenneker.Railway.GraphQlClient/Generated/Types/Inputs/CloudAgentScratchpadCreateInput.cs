@@ -16,6 +16,12 @@ public sealed partial class CloudAgentScratchpadCreateInput
     [JsonPropertyName("name")]
     public string? Name { get; init; }
 
+    /// <summary>
+    /// Without a name: the prompt to name the Scratchpad from. The create answers with a random name, and the project is renamed a moment later; the random name stays when none can be made.
+    /// </summary>
+    [JsonPropertyName("namePrompt")]
+    public string? NamePrompt { get; init; }
+
     [JsonPropertyName("source")]
     public CloudAgentSourceInput? Source { get; init; }
 

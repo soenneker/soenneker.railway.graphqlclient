@@ -9,6 +9,8 @@ public enum ActiveFeatureFlag
 
     AGENTBYOKFIREWORKS,
 
+    AGENTFORKSV2,
+
     CLEARANCE,
 
     CLOUDAGENTBUILDER,
@@ -18,8 +20,6 @@ public enum ActiveFeatureFlag
     CONNECTORTUNNELS,
 
     CSMCPEXPRESS,
-
-    LOCALAGENTEXPRESS,
 
     MAGICCONFIG,
 
@@ -35,6 +35,8 @@ public enum ActiveFeatureFlag
 
     VERIFIERS,
 
-    VMSTORAGETRACES
+    VMSTORAGETRACES,
+
+    WEBSITES
 
 }

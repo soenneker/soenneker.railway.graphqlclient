@@ -30,6 +30,12 @@ public sealed partial class TemplateDeployV2Input
     [JsonPropertyName("teamId")]
     public string? TeamId { get; init; }
 
+    /// <summary>
+    /// The template's share code. Required to deploy another workspace's unpublished template that ships a private repository.
+    /// </summary>
+    [JsonPropertyName("templateCode")]
+    public string? TemplateCode { get; init; }
+
     [JsonPropertyName("templateId")]
     public string TemplateId { get; init; } = null!;
 

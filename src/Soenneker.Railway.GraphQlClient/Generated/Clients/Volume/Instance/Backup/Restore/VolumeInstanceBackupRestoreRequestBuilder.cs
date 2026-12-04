@@ -22,7 +22,7 @@ public sealed partial class VolumeInstanceBackupRestoreRequestBuilder
     /// </summary>
     public ValueTask<GraphQlResponse<VolumeInstanceBackupRestoreData>> Execute(VolumeInstanceBackupRestoreVariables request, CancellationToken cancellationToken = default)
     {
-        const string gqlQuery = @"mutation VolumeInstanceBackupRestore($replicaServiceIds: [String!], $volumeInstanceBackupId: String!, $volumeInstanceId: String!, $wipeServiceIds: [String!]) { volumeInstanceBackupRestore(replicaServiceIds: $replicaServiceIds, volumeInstanceBackupId: $volumeInstanceBackupId, volumeInstanceId: $volumeInstanceId, wipeServiceIds: $wipeServiceIds) { archiveContinuityUnverifiedReason archiveContinuityVerified workflowId } }";
+        const string gqlQuery = @"mutation VolumeInstanceBackupRestore($destination: VolumeInstanceBackupRestoreDestination, $replicaServiceIds: [String!], $volumeInstanceBackupId: String!, $volumeInstanceId: String!, $wipeServiceIds: [String!]) { volumeInstanceBackupRestore(destination: $destination, replicaServiceIds: $replicaServiceIds, volumeInstanceBackupId: $volumeInstanceBackupId, volumeInstanceId: $volumeInstanceId, wipeServiceIds: $wipeServiceIds) { archiveContinuityUnverifiedReason archiveContinuityVerified workflowId } }";
         return _graphQlClient.Execute<VolumeInstanceBackupRestoreData>(gqlQuery, request, cancellationToken);
     }
 

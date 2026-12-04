@@ -23,6 +23,24 @@ public sealed partial class CloudAgentSource
     public string? Dir { get; init; }
 
     /// <summary>
+    /// With status FAILED: why the repository isn't in the agent's workspace, and the next step, in words for the person and the agent. Null otherwise, and once the agent's git has reached the repository since (it cloned or fetched it itself).
+    /// </summary>
+    [JsonPropertyName("failure")]
+    public string? Failure { get; init; }
+
+    /// <summary>
+    /// With failure: its cause, access | dns | timeout | other. access is fixed on GitHub (githubAccess says what to fix, when it could be told); the rest by asking the agent to clone it again.
+    /// </summary>
+    [JsonPropertyName("failureKind")]
+    public string? FailureKind { get; init; }
+
+    /// <summary>
+    /// With failureKind access: what to fix on GitHub, as the owner's GitHub answered when the clone failed. The card re-checks it (cloudAgentGithubAccess, action CLONE).
+    /// </summary>
+    [JsonPropertyName("githubAccess")]
+    public CloudAgentGithubAccess? GithubAccess { get; init; }
+
+    /// <summary>
     /// owner/repo.
     /// </summary>
     [JsonPropertyName("repo")]
@@ -38,7 +56,7 @@ public sealed partial class CloudAgentSource
     public string? ServiceId { get; init; }
 
     /// <summary>
-    /// Clone progress. Failed never blocks the agent; only CLONING should hold a launch.
+    /// Clone progress. Failed never blocks the agent; only CLONING should hold a launch. Null while a first Ship is creating the repository's service (its outcome is cloudAgentShipState).
     /// </summary>
     [JsonPropertyName("status")]
     public CloudAgentSourceStatus? Status { get; init; }

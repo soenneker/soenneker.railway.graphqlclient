@@ -30,6 +30,9 @@ public sealed partial class CloudAgentExperienceReportInput
     [JsonPropertyName("phases")]
     public System.Text.Json.JsonElement Phases { get; init; }
 
+    [JsonPropertyName("visible")]
+    public bool? Visible { get; init; }
+
     [JsonPropertyName("woke")]
     public bool Woke { get; init; }
 

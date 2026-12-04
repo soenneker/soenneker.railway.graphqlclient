@@ -13,6 +13,12 @@ public sealed partial class CloudAgentTaskPublish
     public string? Error { get; init; }
 
     /// <summary>
+    /// With FAILED: a page on github.com that fixes it, when one does (the Railway GitHub app's installation or repository access, the account's email settings). Retrying won't help until it's fixed there.
+    /// </summary>
+    [JsonPropertyName("fixUrl")]
+    public string? FixUrl { get; init; }
+
+    /// <summary>
     /// The repository and service name the agent asked for; the agent's own name when absent.
     /// </summary>
     [JsonPropertyName("name")]
