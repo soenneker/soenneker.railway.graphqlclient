@@ -147,6 +147,8 @@ public enum ActivePlatformFlag
 
     UPDATEDVMQUERIES,
 
+    USAGESETTLEDDAYCACHE,
+
     VERIFIERS,
 
     VMCOUPONMIGRATION,

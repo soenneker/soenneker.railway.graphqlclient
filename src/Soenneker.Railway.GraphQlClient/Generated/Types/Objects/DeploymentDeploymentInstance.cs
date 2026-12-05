@@ -9,6 +9,9 @@ public sealed partial class DeploymentDeploymentInstance
     [JsonPropertyName("id")]
     public string Id { get; init; } = null!;
 
+    [JsonPropertyName("region")]
+    public string? Region { get; init; }
+
     [JsonPropertyName("status")]
     public DeploymentInstanceStatus Status { get; init; }
 

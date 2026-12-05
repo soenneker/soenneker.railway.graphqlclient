@@ -23,6 +23,8 @@ public enum DeploymentInstanceStatus
 
     SKIPPED,
 
-    STOPPED
+    STOPPED,
+
+    UNRESPONSIVE
 
 }
