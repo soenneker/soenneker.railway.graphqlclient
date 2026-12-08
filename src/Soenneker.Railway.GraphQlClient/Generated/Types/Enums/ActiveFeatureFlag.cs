@@ -23,6 +23,8 @@ public enum ActiveFeatureFlag
 
     MAGICCONFIG,
 
+    PREVIEWDATABASEENGINES,
+
     PRIORITYBOARDING,
 
     RAILQL,

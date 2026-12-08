@@ -5,9 +5,9 @@ namespace Soenneker.Railway.GraphQlClient;
 [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ActiveProjectFeatureFlag>))]
 public enum ActiveProjectFeatureFlag
 {
-    HAETCDROOTPASSWORD,
-
     LEGACYCONFIGASCODE,
+
+    OTELMETRICS,
 
     PLACEHOLDER,
 
@@ -17,8 +17,6 @@ public enum ActiveProjectFeatureFlag
 
     VERIFIERS,
 
-    VMCONFORMANCEPROJECT,
-
-    VULNPATCHVOLUMEGROW
+    VMCONFORMANCEPROJECT
 
 }

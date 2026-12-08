@@ -96,6 +96,7 @@ enum ActiveFeatureFlag {
   CONNECTOR_TUNNELS
   CS_MCP_EXPRESS
   MAGIC_CONFIG
+  PREVIEW_DATABASE_ENGINES
   PRIORITY_BOARDING
   RAILQL
   RAILWAY_AGENT_DASHBOARD
@@ -135,7 +136,6 @@ enum ActivePlatformFlag {
   DEV_STUDIO_ANON_PROVISIONS
   DOMAIN_RECONCILE_KILLSWITCH
   EMAIL_FORWARDING_KILLSWITCH
-  EMAIL_LOGIN_EIGHT_DIGIT_CODES
   EMAIL_LOGIN_UNANSWERED_PAUSE
   ENVIRONMENT_PATCH_ARCHIVE_PRODUCE
   ENVIRONMENT_PATCH_ARCHIVE_READ
@@ -161,6 +161,7 @@ enum ActivePlatformFlag {
   RADAR_DNS_ANON_ENFORCEMENT
   RADAR_HTTP_PATTERN_DETECTION
   RADAR_SIGNUP_ENFORCE
+  RAILQL_ROLLOUT
   RELAY_SPEND_RESERVATION_KILLSWITCH
   RESTRICTION_ABUSE_QUEUE
   SECRETS_SHADOW_COMPARE_SAMPLE
@@ -189,14 +190,13 @@ enum ActivePlatformFlag {
 }
 
 enum ActiveProjectFeatureFlag {
-  HA_ETCD_ROOT_PASSWORD
   LEGACY_CONFIG_AS_CODE
+  OTEL_METRICS
   PLACEHOLDER
   RBS_VOLUMES
   TRACING_AUTO_INSTRUMENTATION
   VERIFIERS
   VM_CONFORMANCE_PROJECT
-  VULN_PATCH_VOLUME_GROW
 }
 
 enum ActiveServiceFeatureFlag {
@@ -585,6 +585,52 @@ type ChangeSetPreview {
   changeSet: JSON!
   diagnostics: JSON!
   effects: JSON!
+}
+
+"""
+A published Railway product changelog entry.
+"""
+type ChangelogEntry {
+  """
+  Full Markdown body of the changelog entry (populated on changelogEntry).
+  """
+  content: String
+  """
+  Short summary of the changelog entry.
+  """
+  description: String
+  """
+  Stable CMS ID for the changelog entry.
+  """
+  id: String!
+  """
+  Optional issue number for the changelog entry.
+  """
+  number: String
+  """
+  Optional preview image URL.
+  """
+  previewImageUrl: String
+  """
+  When the changelog entry was published.
+  """
+  publishedAt: DateTime!
+  """
+  URL slug of the changelog entry.
+  """
+  slug: String!
+  """
+  Title of the changelog entry.
+  """
+  title: String!
+  """
+  When the changelog entry was last updated.
+  """
+  updatedAt: DateTime!
+  """
+  Public URL of the changelog entry on railway.com.
+  """
+  url: String!
 }
 
 """
@@ -4693,7 +4739,6 @@ enum PlatformFeatureFlag {
   DEV_STUDIO_ANON_PROVISIONS
   DOMAIN_RECONCILE_KILLSWITCH
   EMAIL_FORWARDING_KILLSWITCH
-  EMAIL_LOGIN_EIGHT_DIGIT_CODES
   EMAIL_LOGIN_UNANSWERED_PAUSE
   ENVIRONMENT_PATCH_ARCHIVE_PRODUCE
   ENVIRONMENT_PATCH_ARCHIVE_READ
@@ -4719,6 +4764,7 @@ enum PlatformFeatureFlag {
   RADAR_DNS_ANON_ENFORCEMENT
   RADAR_HTTP_PATTERN_DETECTION
   RADAR_SIGNUP_ENFORCE
+  RAILQL_ROLLOUT
   RELAY_SPEND_RESERVATION_KILLSWITCH
   RESTRICTION_ABUSE_QUEUE
   SECRETS_SHADOW_COMPARE_SAMPLE
@@ -5489,6 +5535,14 @@ type Query {
   Preview a canvas layout merge from one environment to another. Returns the merged state and the mutations needed to reach it.
   """
   canvasViewMergePreview(sourceEnvironmentId: String!, targetEnvironmentId: String!): CanvasViewMergePreview!
+  """
+  List published Railway changelog entries newest first, optionally filtered by a search query.
+  """
+  changelogEntries(limit: Int, query: String): [ChangelogEntry!]!
+  """
+  Fetch a single published Railway changelog entry by slug, including its Markdown content.
+  """
+  changelogEntry(slug: String!): ChangelogEntry
   """
   A cloud agent by ID, within an environment. Null when the agent belongs to another one, so a caller cannot render an agent it has switched away from.
   """

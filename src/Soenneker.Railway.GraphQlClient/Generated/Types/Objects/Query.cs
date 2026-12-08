@@ -86,6 +86,18 @@ public sealed partial class Query
     public CanvasViewMergePreview CanvasViewMergePreview { get; init; } = null!;
 
     /// <summary>
+    /// List published Railway changelog entries newest first, optionally filtered by a search query.
+    /// </summary>
+    [JsonPropertyName("changelogEntries")]
+    public List<ChangelogEntry> ChangelogEntries { get; init; } = [];
+
+    /// <summary>
+    /// Fetch a single published Railway changelog entry by slug, including its Markdown content.
+    /// </summary>
+    [JsonPropertyName("changelogEntry")]
+    public ChangelogEntry? ChangelogEntry { get; init; }
+
+    /// <summary>
     /// A cloud agent by ID, within an environment. Null when the agent belongs to another one, so a caller cannot render an agent it has switched away from.
     /// </summary>
     [JsonPropertyName("cloudAgent")]

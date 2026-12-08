@@ -42,6 +42,10 @@ public sealed partial class RailwayGraphQlClient
     public BucketBuilder Bucket => new BucketBuilder(_graphQlClient);
 
     /// <summary>
+    /// Builds and executes grouped requests for the 'changelog' resource.</summary>
+    public ChangelogBuilder Changelog => new ChangelogBuilder(_graphQlClient);
+
+    /// <summary>
     /// Builds and executes grouped requests for the 'clearanceToken' resource.</summary>
     public ClearanceTokenBuilder ClearanceToken => new ClearanceTokenBuilder(_graphQlClient);
 
