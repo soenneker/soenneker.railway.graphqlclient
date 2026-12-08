@@ -102,6 +102,7 @@ enum ActiveFeatureFlag {
   RAILWAY_AGENT_DASHBOARD
   RAILWAY_AUTOMATIONS
   TRACING
+  USAGE_ATTRIBUTION
   VERIFIERS
   VM_STORAGE_TRACES
   WEBSITES
@@ -5904,17 +5905,17 @@ type Query {
   """
   publicStats: PublicStats!
   """
-  Evaluates a RailQL expression over an environment. A query that fails to compile, resolve or run is an error with `extensions.code` `RAILQL_QUERY_ERROR` and its problems in `extensions.diagnostics`, each shaped like `RailqlDiagnostic`. A caller without RailQL gets `RAILQL_NOT_ENABLED`
+  Evaluates a RailQL expression over exactly one of an environment or a workspace. A query that fails to compile, resolve or run is an error with `extensions.code` `RAILQL_QUERY_ERROR` and its problems in `extensions.diagnostics`, each shaped like `RailqlDiagnostic`. A caller without RailQL gets `RAILQL_NOT_ENABLED`
   """
-  railqlQuery(endDate: DateTime, environmentId: String!, histogram: RailqlHistogramInput, query: String!, rows: RailqlRowsInput, startDate: DateTime!, stepSeconds: Int): RailqlResult!
+  railqlQuery(endDate: DateTime, environmentId: String, histogram: RailqlHistogramInput, query: String!, rows: RailqlRowsInput, startDate: DateTime!, stepSeconds: Int, workspaceId: String): RailqlResult!
   """
-  The metrics and event sources a RailQL query against this environment may reference
+  The metrics and event sources a RailQL query may reference, for exactly one of an environment or a workspace
   """
-  railqlSchema(environmentId: String!): RailqlSchema!
+  railqlSchema(environmentId: String, workspaceId: String): RailqlSchema!
   """
-  Compiles a RailQL query and resolves its names without running it. Problems with the query come back in `diagnostics`, not as an error
+  Compiles a RailQL query against exactly one of an environment or a workspace, and resolves its names without running it. Problems with the query come back in `diagnostics`, not as an error
   """
-  railqlValidate(environmentId: String!, query: String!): RailqlValidation!
+  railqlValidate(environmentId: String, query: String!, workspaceId: String): RailqlValidation!
   """
   Get a Railway domain by ID
   """
@@ -6610,7 +6611,7 @@ enum RailqlKind {
 
 type RailqlLabel {
   """
-  The value as a human name: a `service`, `peer` or `volume` id's name, a `deployment` id's label (its image, CLI message or commit message), a `replica` id's region; null when the value already reads as is
+  The value as a human name: a `service`, `peer`, `volume`, `project`, `agent` or `automation` id's name, a `user` id's name or email, a `deployment` id's label (its image, CLI message or commit message), a `replica` id's region; null when the value already reads as is
   """
   display: String
   key: String!
@@ -6756,7 +6757,7 @@ type RailqlScalarResult {
 }
 
 """
-Everything a RailQL query against an environment may reference. Label values and attribute keys are not part of it; they come from their own queries.
+Everything a RailQL query against a scope may reference. Label values and attribute keys are not part of it; they come from their own queries.
 """
 type RailqlSchema {
   events: [RailqlEventSource!]!
@@ -7621,6 +7622,10 @@ type ServiceInstance implements Node {
   hasEverDeployed: Boolean!
   healthcheckCommand: String
   healthcheckPath: String
+  """
+  Port for TCP healthchecks; null probes the service port.
+  """
+  healthcheckPort: Int
   healthcheckTimeout: Int
   healthcheckType: HealthcheckType
   hideUnhealthyReplicas: Boolean!
@@ -7720,6 +7725,7 @@ input ServiceInstanceUpdateInput {
   drainingSeconds: Int
   healthcheckCommand: String
   healthcheckPath: String
+  healthcheckPort: Int
   healthcheckTimeout: Int
   healthcheckType: HealthcheckType
   hideUnhealthyReplicas: Boolean

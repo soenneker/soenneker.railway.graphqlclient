@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 namespace Soenneker.Railway.GraphQlClient;
 
 /// <summary>
-/// Everything a RailQL query against an environment may reference. Label values and attribute keys are not part of it; they come from their own queries.
+/// Everything a RailQL query against a scope may reference. Label values and attribute keys are not part of it; they come from their own queries.
 /// </summary>
 public sealed partial class RailqlSchema
 {

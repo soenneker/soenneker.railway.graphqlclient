@@ -14,7 +14,7 @@ public sealed class GetRailqlQueryVariables
     public DateTimeOffset? EndDate { get; init; }
 
     [JsonPropertyName("environmentId")]
-    public string EnvironmentId { get; init; } = null!;
+    public string? EnvironmentId { get; init; }
 
     [JsonPropertyName("histogram")]
     public RailqlHistogramInput? Histogram { get; init; }
@@ -30,5 +30,8 @@ public sealed class GetRailqlQueryVariables
 
     [JsonPropertyName("stepSeconds")]
     public int? StepSeconds { get; init; }
+
+    [JsonPropertyName("workspaceId")]
+    public string? WorkspaceId { get; init; }
 
 }

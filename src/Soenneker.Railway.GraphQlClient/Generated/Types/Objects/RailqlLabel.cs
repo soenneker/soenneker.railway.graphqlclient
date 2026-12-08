@@ -7,7 +7,7 @@ namespace Soenneker.Railway.GraphQlClient;
 public sealed partial class RailqlLabel
 {
     /// <summary>
-    /// The value as a human name: a `service`, `peer` or `volume` id's name, a `deployment` id's label (its image, CLI message or commit message), a `replica` id's region; null when the value already reads as is
+    /// The value as a human name: a `service`, `peer`, `volume`, `project`, `agent` or `automation` id's name, a `user` id's name or email, a `deployment` id's label (its image, CLI message or commit message), a `replica` id's region; null when the value already reads as is
     /// </summary>
     [JsonPropertyName("display")]
     public string? Display { get; init; }

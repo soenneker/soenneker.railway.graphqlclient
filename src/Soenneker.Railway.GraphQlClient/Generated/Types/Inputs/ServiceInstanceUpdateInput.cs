@@ -34,6 +34,9 @@ public sealed partial class ServiceInstanceUpdateInput
     [JsonPropertyName("healthcheckPath")]
     public string? HealthcheckPath { get; init; }
 
+    [JsonPropertyName("healthcheckPort")]
+    public int? HealthcheckPort { get; init; }
+
     [JsonPropertyName("healthcheckTimeout")]
     public int? HealthcheckTimeout { get; init; }
 

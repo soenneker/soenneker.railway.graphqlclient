@@ -22,7 +22,7 @@ public sealed partial class GetRailqlSchemaRequestBuilder
     /// </summary>
     public ValueTask<GraphQlResponse<GetRailqlSchemaData>> Execute(GetRailqlSchemaVariables request, CancellationToken cancellationToken = default)
     {
-        const string gqlQuery = @"query GetRailqlSchema($environmentId: String!) { railqlSchema(environmentId: $environmentId) { events { attributes countUnit description fields { aliases description name type unit } filterOnly { aliases case name reason topLevelOnly values } filterSource foldLabels hasMessage labels { aliases case description identifier isId name topLevelOnly values } retentionDays retired { name replacedBy } source } metricLabels { aliases case description identifier isId name topLevelOnly values } metrics { description kind name pointLabels resourceLabels unit } version } }";
+        const string gqlQuery = @"query GetRailqlSchema($environmentId: String, $workspaceId: String) { railqlSchema(environmentId: $environmentId, workspaceId: $workspaceId) { events { attributes countUnit description fields { aliases description name type unit } filterOnly { aliases case name reason topLevelOnly values } filterSource foldLabels hasMessage labels { aliases case description identifier isId name topLevelOnly values } retentionDays retired { name replacedBy } source } metricLabels { aliases case description identifier isId name topLevelOnly values } metrics { description kind name pointLabels resourceLabels unit } version } }";
         return _graphQlClient.Execute<GetRailqlSchemaData>(gqlQuery, request, cancellationToken);
     }
 

@@ -10,7 +10,7 @@ namespace Soenneker.Railway.GraphQlClient;
 public sealed partial class GetRailqlSchemaData
 {
     /// <summary>
-    /// The metrics and event sources a RailQL query against this environment may reference
+    /// The metrics and event sources a RailQL query may reference, for exactly one of an environment or a workspace
     /// </summary>
     [JsonPropertyName("railqlSchema")]
     public RailqlSchema RailqlSchema { get; init; } = null!;

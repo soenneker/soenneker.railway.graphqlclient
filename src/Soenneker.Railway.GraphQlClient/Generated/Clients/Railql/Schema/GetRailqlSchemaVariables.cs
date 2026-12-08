@@ -10,6 +10,9 @@ namespace Soenneker.Railway.GraphQlClient;
 public sealed class GetRailqlSchemaVariables
 {
     [JsonPropertyName("environmentId")]
-    public string EnvironmentId { get; init; } = null!;
+    public string? EnvironmentId { get; init; }
+
+    [JsonPropertyName("workspaceId")]
+    public string? WorkspaceId { get; init; }
 
 }

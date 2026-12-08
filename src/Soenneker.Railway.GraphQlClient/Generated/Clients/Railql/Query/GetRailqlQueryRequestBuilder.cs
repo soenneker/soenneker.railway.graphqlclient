@@ -22,7 +22,7 @@ public sealed partial class GetRailqlQueryRequestBuilder
     /// </summary>
     public ValueTask<GraphQlResponse<GetRailqlQueryData>> Execute(GetRailqlQueryVariables request, CancellationToken cancellationToken = default)
     {
-        const string gqlQuery = @"query GetRailqlQuery($endDate: DateTime, $environmentId: String!, $histogram: RailqlHistogramInput, $query: String!, $rows: RailqlRowsInput, $startDate: DateTime!, $stepSeconds: Int) { railqlQuery(endDate: $endDate, environmentId: $environmentId, histogram: $histogram, query: $query, rows: $rows, startDate: $startDate, stepSeconds: $stepSeconds) }";
+        const string gqlQuery = @"query GetRailqlQuery($endDate: DateTime, $environmentId: String, $histogram: RailqlHistogramInput, $query: String!, $rows: RailqlRowsInput, $startDate: DateTime!, $stepSeconds: Int, $workspaceId: String) { railqlQuery(endDate: $endDate, environmentId: $environmentId, histogram: $histogram, query: $query, rows: $rows, startDate: $startDate, stepSeconds: $stepSeconds, workspaceId: $workspaceId) }";
         return _graphQlClient.Execute<GetRailqlQueryData>(gqlQuery, request, cancellationToken);
     }
 

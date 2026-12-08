@@ -74,6 +74,12 @@ public sealed partial class ServiceInstance : Node
     [JsonPropertyName("healthcheckPath")]
     public string? HealthcheckPath { get; init; }
 
+    /// <summary>
+    /// Port for TCP healthchecks; null probes the service port.
+    /// </summary>
+    [JsonPropertyName("healthcheckPort")]
+    public int? HealthcheckPort { get; init; }
+
     [JsonPropertyName("healthcheckTimeout")]
     public int? HealthcheckTimeout { get; init; }
 

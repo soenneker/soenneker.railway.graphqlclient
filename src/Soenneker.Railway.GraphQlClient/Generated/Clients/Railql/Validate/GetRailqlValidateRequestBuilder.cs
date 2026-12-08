@@ -22,7 +22,7 @@ public sealed partial class GetRailqlValidateRequestBuilder
     /// </summary>
     public ValueTask<GraphQlResponse<GetRailqlValidateData>> Execute(GetRailqlValidateVariables request, CancellationToken cancellationToken = default)
     {
-        const string gqlQuery = @"query GetRailqlValidate($environmentId: String!, $query: String!) { railqlValidate(environmentId: $environmentId, query: $query) { canonical columns { name type } diagnostics { code details end fix { query title } message severity start } keys kind resultType source unit valid windowSeconds } }";
+        const string gqlQuery = @"query GetRailqlValidate($environmentId: String, $query: String!, $workspaceId: String) { railqlValidate(environmentId: $environmentId, query: $query, workspaceId: $workspaceId) { canonical columns { name type } diagnostics { code details end fix { query title } message severity start } keys kind resultType source unit valid windowSeconds } }";
         return _graphQlClient.Execute<GetRailqlValidateData>(gqlQuery, request, cancellationToken);
     }
 

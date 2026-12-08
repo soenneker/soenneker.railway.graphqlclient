@@ -10,7 +10,7 @@ namespace Soenneker.Railway.GraphQlClient;
 public sealed partial class GetRailqlValidateData
 {
     /// <summary>
-    /// Compiles a RailQL query and resolves its names without running it. Problems with the query come back in `diagnostics`, not as an error
+    /// Compiles a RailQL query against exactly one of an environment or a workspace, and resolves its names without running it. Problems with the query come back in `diagnostics`, not as an error
     /// </summary>
     [JsonPropertyName("railqlValidate")]
     public RailqlValidation RailqlValidate { get; init; } = null!;
