@@ -29,6 +29,9 @@ public sealed partial class RailqlSeriesResult
     [JsonPropertyName("rangeStart")]
     public DateTimeOffset RangeStart { get; init; }
 
+    /// <summary>
+    /// Series that differ only in the ranked keys of the query's last ranked grouping come in rank order, Other last
+    /// </summary>
     [JsonPropertyName("series")]
     public List<RailqlSeries> Series { get; init; } = [];
 

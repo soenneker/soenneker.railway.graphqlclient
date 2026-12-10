@@ -177,6 +177,12 @@ public sealed partial class ServiceInstance : Node
     public string? UpstreamUrl { get; init; }
 
     /// <summary>
+    /// Whether this instance still uses Config as Code: it has a config file path, or a deploy has read a repo config file. Setting railwayConfigFile to an empty string ends it.
+    /// </summary>
+    [JsonPropertyName("usesConfigAsCode")]
+    public bool UsesConfigAsCode { get; init; }
+
+    /// <summary>
     /// For a cron service run by a VM deployment: how many seconds after each scheduled time its runs start, the same on every run. Null otherwise.
     /// </summary>
     [JsonPropertyName("vmCronPhaseSeconds")]

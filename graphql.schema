@@ -99,13 +99,13 @@ enum ActiveFeatureFlag {
   PREVIEW_DATABASE_ENGINES
   PRIORITY_BOARDING
   RAILQL
+  RAILQL_TOPK
   RAILWAY_AGENT_DASHBOARD
   RAILWAY_AUTOMATIONS
   TRACING
   USAGE_ATTRIBUTION
   VERIFIERS
   VM_STORAGE_TRACES
-  WEBSITES
 }
 
 enum ActivePlatformFlag {
@@ -118,7 +118,6 @@ enum ActivePlatformFlag {
   AI_GATEWAY_AGENTS
   ALERT_SUS_USERS_CRON_KILLSWITCH
   AUTOMATION_PR_TRIGGER_WEBHOOK
-  BLOCK_TRIAL_RESTRICTION_APPEALS
   BUILD_DEPLOY_QUEUE_V2
   CAC_T0_KILLSWITCH
   CANVAS_CROSS_ENV_GUARD_ENFORCE
@@ -164,6 +163,7 @@ enum ActivePlatformFlag {
   RADAR_SIGNUP_ENFORCE
   RAILQL_ROLLOUT
   RELAY_SPEND_RESERVATION_KILLSWITCH
+  RESTRICTED_SOURCE_REUSE_ENFORCE
   RESTRICTION_ABUSE_QUEUE
   SECRETS_SHADOW_COMPARE_SAMPLE
   SECRET_SCANNING_EMAIL
@@ -1638,6 +1638,10 @@ type Customer implements Node {
   isUsageSubscriber: Boolean!
   isWithdrawingToCredits: Boolean!
   planLimitOverride: PlanLimitOverride
+  """
+  The billing period before the current one. Null when there is none, such as during a trial or the first period of a subscription.
+  """
+  previousBillingPeriod: BillingPeriod
   remainingUsageCreditBalance: Float!
   spendCommitment: SpendCommitment
   state: SubscriptionState!
@@ -3595,7 +3599,7 @@ type Mutation {
   """
   projectCreate(input: ProjectCreateInput!): Project!
   """
-  Deletes a project.
+  Deletes a project immediately, with no way to undo. Prefer projectScheduleDelete, which can be cancelled during a 48 hour grace period.
   """
   projectDelete(id: String!): Boolean!
   """
@@ -4721,7 +4725,6 @@ enum PlatformFeatureFlag {
   AI_GATEWAY_AGENTS
   ALERT_SUS_USERS_CRON_KILLSWITCH
   AUTOMATION_PR_TRIGGER_WEBHOOK
-  BLOCK_TRIAL_RESTRICTION_APPEALS
   BUILD_DEPLOY_QUEUE_V2
   CAC_T0_KILLSWITCH
   CANVAS_CROSS_ENV_GUARD_ENFORCE
@@ -4767,6 +4770,7 @@ enum PlatformFeatureFlag {
   RADAR_SIGNUP_ENFORCE
   RAILQL_ROLLOUT
   RELAY_SPEND_RESERVATION_KILLSWITCH
+  RESTRICTED_SOURCE_REUSE_ENFORCE
   RESTRICTION_ABUSE_QUEUE
   SECRETS_SHADOW_COMPARE_SAMPLE
   SECRET_SCANNING_EMAIL
@@ -5393,13 +5397,20 @@ input ProjectUpdateInput {
 }
 
 enum ProjectUsageProperty {
+  AGENT_TOKEN_USAGE
   BACKUP_USAGE
+  CLOUD_AGENT_USAGE
+  CONTAINER_USAGE
   CPU_USAGE
   CURRENT_USAGE
   DISK_USAGE
   ESTIMATED_USAGE
   MEMORY_USAGE
   NETWORK_USAGE
+  OBJECT_STORAGE_USAGE
+  SANDBOX_USAGE
+  STORAGE_USAGE
+  VM_USAGE
 }
 
 type ProjectVolumesConnection {
@@ -6800,6 +6811,9 @@ type RailqlSeriesResult {
   The range read, after retention: later than the requested start when a source keeps less (see the `W_RANGE_CLAMPED` warning)
   """
   rangeStart: DateTime!
+  """
+  Series that differ only in the ranked keys of the query's last ranked grouping come in rank order, Other last
+  """
   series: [RailqlSeries!]!
   """
   The effective step, after the 30 s floor and the point cap; the range itself for `stepSeconds: 0`
@@ -7664,6 +7678,10 @@ type ServiceInstance implements Node {
   tracingEnabled: Boolean!
   updatedAt: DateTime!
   upstreamUrl: String
+  """
+  Whether this instance still uses Config as Code: it has a config file path, or a deploy has read a repo config file. Setting railwayConfigFile to an empty string ends it.
+  """
+  usesConfigAsCode: Boolean!
   """
   For a cron service run by a VM deployment: how many seconds after each scheduled time its runs start, the same on every run. Null otherwise.
   """

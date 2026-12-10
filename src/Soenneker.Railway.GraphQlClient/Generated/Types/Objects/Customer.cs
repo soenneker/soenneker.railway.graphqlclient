@@ -67,6 +67,12 @@ public sealed partial class Customer : Node
     [JsonPropertyName("planLimitOverride")]
     public PlanLimitOverride? PlanLimitOverride { get; init; }
 
+    /// <summary>
+    /// The billing period before the current one. Null when there is none, such as during a trial or the first period of a subscription.
+    /// </summary>
+    [JsonPropertyName("previousBillingPeriod")]
+    public BillingPeriod? PreviousBillingPeriod { get; init; }
+
     [JsonPropertyName("remainingUsageCreditBalance")]
     public double RemainingUsageCreditBalance { get; init; }
 

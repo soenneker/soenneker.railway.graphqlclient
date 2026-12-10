@@ -10,7 +10,7 @@ namespace Soenneker.Railway.GraphQlClient;
 public sealed partial class ProjectDeleteData
 {
     /// <summary>
-    /// Deletes a project.
+    /// Deletes a project immediately, with no way to undo. Prefer projectScheduleDelete, which can be cancelled during a 48 hour grace period.
     /// </summary>
     [JsonPropertyName("projectDelete")]
     public bool ProjectDelete { get; init; }
