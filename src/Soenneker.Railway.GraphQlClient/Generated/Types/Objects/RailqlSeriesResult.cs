@@ -30,6 +30,12 @@ public sealed partial class RailqlSeriesResult
     public DateTimeOffset RangeStart { get; init; }
 
     /// <summary>
+    /// One per ranked grouping, in the order they appear in the query; empty without one
+    /// </summary>
+    [JsonPropertyName("rankings")]
+    public List<RailqlRanking> Rankings { get; init; } = [];
+
+    /// <summary>
     /// Series that differ only in the ranked keys of the query's last ranked grouping come in rank order, Other last
     /// </summary>
     [JsonPropertyName("series")]

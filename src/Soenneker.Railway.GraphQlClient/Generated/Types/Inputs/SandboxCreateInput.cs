@@ -17,6 +17,12 @@ public sealed partial class SandboxCreateInput
     public int? IdleTimeoutMinutes { get; init; }
 
     /// <summary>
+    /// Boot from an image in an external registry (e.g. python:3.12-slim). Mutually exclusive with template and sourceSandboxId.
+    /// </summary>
+    [JsonPropertyName("image")]
+    public string? Image { get; init; }
+
+    /// <summary>
     /// Network access for the sandbox. Defaults to ISOLATED (no private network access). Public domains require PRIVATE to be selected explicitly.
     /// </summary>
     [JsonPropertyName("networkIsolation")]
@@ -35,13 +41,19 @@ public sealed partial class SandboxCreateInput
     public string? Region { get; init; }
 
     /// <summary>
+    /// Credentials to pull a private image. Only valid with image.
+    /// </summary>
+    [JsonPropertyName("registryCredentials")]
+    public RegistryCredentialsInput? RegistryCredentials { get; init; }
+
+    /// <summary>
     /// Creation-time CPU and memory, including for forks and checkpoint restores. Each omitted or null field uses the workspace's sandbox default; explicit values must not exceed its independent VM maximum.
     /// </summary>
     [JsonPropertyName("resources")]
     public SandboxResourcesInput? Resources { get; init; }
 
     /// <summary>
-    /// Fork an existing running sandbox in this environment. Mutually exclusive with template.
+    /// Fork an existing running sandbox in this environment. Mutually exclusive with template and image.
     /// </summary>
     [JsonPropertyName("sourceSandboxId")]
     public string? SourceSandboxId { get; init; }

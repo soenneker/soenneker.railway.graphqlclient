@@ -37,8 +37,6 @@ public enum ActiveFeatureFlag
 
     TRACING,
 
-    USAGEATTRIBUTION,
-
     VERIFIERS,
 
     VMSTORAGETRACES

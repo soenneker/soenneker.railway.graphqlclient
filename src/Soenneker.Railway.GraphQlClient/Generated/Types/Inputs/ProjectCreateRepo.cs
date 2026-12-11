@@ -12,4 +12,10 @@ public sealed partial class ProjectCreateRepo
     [JsonPropertyName("fullRepoName")]
     public string FullRepoName { get; init; } = null!;
 
+    /// <summary>
+    /// Creates the repo's service as a Website when WEBSITE. Null for ordinary services.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public ServiceKind? Kind { get; init; }
+
 }

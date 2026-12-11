@@ -103,7 +103,6 @@ enum ActiveFeatureFlag {
   RAILWAY_AGENT_DASHBOARD
   RAILWAY_AUTOMATIONS
   TRACING
-  USAGE_ATTRIBUTION
   VERIFIERS
   VM_STORAGE_TRACES
 }
@@ -5102,6 +5101,10 @@ input ProjectCreateInput {
 input ProjectCreateRepo {
   branch: String!
   fullRepoName: String!
+  """
+  Creates the repo's service as a Website when WEBSITE. Null for ordinary services.
+  """
+  kind: ServiceKind
 }
 
 type ProjectDeploymentTriggersConnection {
@@ -6679,6 +6682,28 @@ type RailqlMetricDefinition {
   unit: String!
 }
 
+"""
+How one ranked grouping (`by top 10 service`) chose its groups: exactly, or from a bounded summary of its Source
+"""
+type RailqlRanking {
+  """
+  When not exact, in the unit of the score: no group folded into Other scores more than this above a group kept; null when exact
+  """
+  bound: Float
+  """
+  Exclusive end offset of the ranked grouping in the query string, in UTF-16 code units
+  """
+  end: Int!
+  """
+  Whether the groups kept are certainly the highest scoring ones
+  """
+  exact: Boolean!
+  """
+  Inclusive start offset of the ranked grouping in the query string, in UTF-16 code units
+  """
+  start: Int!
+}
+
 union RailqlResult = RailqlRowsResult | RailqlScalarResult | RailqlSeriesResult
 
 enum RailqlResultType {
@@ -6792,6 +6817,10 @@ type RailqlSeries {
   """
   labels: [RailqlLabel!]!
   """
+  Labels whose value is Other: the series folds together every group a ranked grouping (`by top 10 service`) left out. They are not in `labels`, so an Other series and one that lacks the label are told apart.
+  """
+  other: [String!]!
+  """
   Aligned to the result's timestamps; null is a gap; a number, or for a Histogram a distribution {type: "exponential", count, sum, min, max, scale, factor, zeroThreshold, zeroCount, positive, negative} (bucket i covers (factor·2^(i/2^scale), factor·2^((i+1)/2^scale)], positive and negative values apart, [index, count] pairs) or {type: "explicit", count, sum, min, max, bounds, counts} (bucket i covers (bounds[i-1], bounds[i]]); sum, min and max are null when unknown
   """
   values: [JSON]!
@@ -6811,6 +6840,10 @@ type RailqlSeriesResult {
   The range read, after retention: later than the requested start when a source keeps less (see the `W_RANGE_CLAMPED` warning)
   """
   rangeStart: DateTime!
+  """
+  One per ranked grouping, in the order they appear in the query; empty without one
+  """
+  rankings: [RailqlRanking!]!
   """
   Series that differ only in the ranked keys of the query's last ranked grouping come in rank order, Other last
   """
@@ -7263,6 +7296,10 @@ input SandboxCreateInput {
   """
   idleTimeoutMinutes: Int
   """
+  Boot from an image in an external registry (e.g. python:3.12-slim). Mutually exclusive with template and sourceSandboxId.
+  """
+  image: String
+  """
   Network access for the sandbox. Defaults to ISOLATED (no private network access). Public domains require PRIVATE to be selected explicitly.
   """
   networkIsolation: SandboxNetworkIsolation
@@ -7275,11 +7312,15 @@ input SandboxCreateInput {
   """
   region: String
   """
+  Credentials to pull a private image. Only valid with image.
+  """
+  registryCredentials: RegistryCredentialsInput
+  """
   Creation-time CPU and memory, including for forks and checkpoint restores. Each omitted or null field uses the workspace's sandbox default; explicit values must not exceed its independent VM maximum.
   """
   resources: SandboxResourcesInput
   """
-  Fork an existing running sandbox in this environment. Mutually exclusive with template.
+  Fork an existing running sandbox in this environment. Mutually exclusive with template and image.
   """
   sourceSandboxId: String
   template: SandboxTemplateInput

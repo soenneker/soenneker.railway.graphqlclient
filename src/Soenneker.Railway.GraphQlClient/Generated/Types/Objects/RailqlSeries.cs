@@ -17,6 +17,12 @@ public sealed partial class RailqlSeries
     public List<RailqlLabel> Labels { get; init; } = [];
 
     /// <summary>
+    /// Labels whose value is Other: the series folds together every group a ranked grouping (`by top 10 service`) left out. They are not in `labels`, so an Other series and one that lacks the label are told apart.
+    /// </summary>
+    [JsonPropertyName("other")]
+    public List<string> Other { get; init; } = [];
+
+    /// <summary>
     /// Aligned to the result's timestamps; null is a gap; a number, or for a Histogram a distribution {type: "exponential", count, sum, min, max, scale, factor, zeroThreshold, zeroCount, positive, negative} (bucket i covers (factor·2^(i/2^scale), factor·2^((i+1)/2^scale)], positive and negative values apart, [index, count] pairs) or {type: "explicit", count, sum, min, max, bounds, counts} (bucket i covers (bounds[i-1], bounds[i]]); sum, min and max are null when unknown
     /// </summary>
     [JsonPropertyName("values")]

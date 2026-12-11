@@ -2162,6 +2162,8 @@ namespace Soenneker.Railway.GraphQlClient;
 [JsonSerializable(typeof(GraphQlResponse<RailqlLabelDefinition>))]
 [JsonSerializable(typeof(RailqlMetricDefinition))]
 [JsonSerializable(typeof(GraphQlResponse<RailqlMetricDefinition>))]
+[JsonSerializable(typeof(RailqlRanking))]
+[JsonSerializable(typeof(GraphQlResponse<RailqlRanking>))]
 [JsonSerializable(typeof(RailqlResultType))]
 [JsonSerializable(typeof(GraphQlResponse<RailqlResultType>))]
 [JsonSerializable(typeof(RailqlRetiredName))]
