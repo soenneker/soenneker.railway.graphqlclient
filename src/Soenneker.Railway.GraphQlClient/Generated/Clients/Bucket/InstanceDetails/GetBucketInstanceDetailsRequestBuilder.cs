@@ -22,7 +22,7 @@ public sealed partial class GetBucketInstanceDetailsRequestBuilder
     /// </summary>
     public ValueTask<GraphQlResponse<GetBucketInstanceDetailsData>> Execute(GetBucketInstanceDetailsVariables request, CancellationToken cancellationToken = default)
     {
-        const string gqlQuery = @"query GetBucketInstanceDetails($bucketId: String!, $environmentId: String!) { bucketInstanceDetails(bucketId: $bucketId, environmentId: $environmentId) { objectCount sizeBytes } }";
+        const string gqlQuery = @"query GetBucketInstanceDetails($bucketId: String!, $environmentId: String!) { bucketInstanceDetails(bucketId: $bucketId, environmentId: $environmentId) { isAccessSuspended objectCount sizeBytes } }";
         return _graphQlClient.Execute<GetBucketInstanceDetailsData>(gqlQuery, request, cancellationToken);
     }
 

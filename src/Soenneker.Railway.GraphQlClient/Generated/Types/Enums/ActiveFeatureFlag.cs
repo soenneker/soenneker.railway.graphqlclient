@@ -11,6 +11,8 @@ public enum ActiveFeatureFlag
 
     AGENTFORKSV2,
 
+    AGENTIACBACKBONE,
+
     CLEARANCE,
 
     CLOUDAGENTBUILDER,

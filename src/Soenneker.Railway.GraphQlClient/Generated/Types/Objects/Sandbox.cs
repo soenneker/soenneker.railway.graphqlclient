@@ -20,6 +20,12 @@ public sealed partial class Sandbox
     [JsonPropertyName("environmentId")]
     public string EnvironmentId { get; init; } = null!;
 
+    /// <summary>
+    /// Why the sandbox failed. Null unless it failed; an image pull failure stays reported after the sandbox is destroyed.
+    /// </summary>
+    [JsonPropertyName("failureReason")]
+    public SandboxFailureReason? FailureReason { get; init; }
+
     [JsonPropertyName("id")]
     public string Id { get; init; } = null!;
 
@@ -28,6 +34,12 @@ public sealed partial class Sandbox
     /// </summary>
     [JsonPropertyName("idleTimeoutMinutes")]
     public int? IdleTimeoutMinutes { get; init; }
+
+    /// <summary>
+    /// The external registry image the sandbox booted from, as given at create (lowercased). Forks and checkpoint restores of it report null. Null for any other boot source.
+    /// </summary>
+    [JsonPropertyName("image")]
+    public string? Image { get; init; }
 
     [JsonPropertyName("networkIsolation")]
     public SandboxNetworkIsolation NetworkIsolation { get; init; }

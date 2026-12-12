@@ -6,6 +6,12 @@ namespace Soenneker.Railway.GraphQlClient;
 
 public sealed partial class BucketInstanceDetails
 {
+    /// <summary>
+    /// True while every request to this bucket is refused because its workspace is suspended: a cancelled or unpaid subscription, a hard usage limit reached, or trial or plan credit used up. Null when it cannot be told.
+    /// </summary>
+    [JsonPropertyName("isAccessSuspended")]
+    public bool? IsAccessSuspended { get; init; }
+
     [JsonPropertyName("objectCount")]
     public System.Text.Json.JsonElement ObjectCount { get; init; }
 

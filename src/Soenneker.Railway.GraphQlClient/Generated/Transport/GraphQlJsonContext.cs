@@ -2358,6 +2358,8 @@ namespace Soenneker.Railway.GraphQlClient;
 [JsonSerializable(typeof(GraphQlResponse<SandboxExecResult>))]
 [JsonSerializable(typeof(SandboxExecVariables))]
 [JsonSerializable(typeof(GraphQlResponse<SandboxExecVariables>))]
+[JsonSerializable(typeof(SandboxFailureReason))]
+[JsonSerializable(typeof(GraphQlResponse<SandboxFailureReason>))]
 [JsonSerializable(typeof(SandboxHeartbeatData))]
 [JsonSerializable(typeof(GraphQlResponse<SandboxHeartbeatData>))]
 [JsonSerializable(typeof(SandboxHeartbeatVariables))]

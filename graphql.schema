@@ -90,6 +90,7 @@ enum ActiveFeatureFlag {
   AGENT_BYOK
   AGENT_BYOK_FIREWORKS
   AGENT_FORKS_V2
+  AGENT_IAC_BACKBONE
   CLEARANCE
   CLOUD_AGENT_BUILDER
   CLOUD_AGENT_ROOTFS_SIZE
@@ -478,6 +479,10 @@ input BucketCreateInput {
 }
 
 type BucketInstanceDetails {
+  """
+  True while every request to this bucket is refused because its workspace is suspended: a cancelled or unpaid subscription, a hard usage limit reached, or trial or plan credit used up. Null when it cannot be told.
+  """
+  isAccessSuspended: Boolean
   objectCount: BigInt!
   sizeBytes: BigInt!
 }
@@ -971,10 +976,6 @@ type CloudAgentSnapshot {
   """
   sessionName: String
   """
-  Who did this session's work when it wasn't the harness: local-agent, a Local Agent's turns imported into the transcript. Null for the harness's own sessions.
-  """
-  source: String
-  """
   One of: unknown, working, waiting, idle, failed, done.
   """
   state: String!
@@ -998,10 +999,6 @@ input CloudAgentSnapshotInput {
   prompt: String
   sessionId: String!
   sessionName: String
-  """
-  Who did the session's work when it wasn't the harness: local-agent. Kept only from a member with the agent dashboard.
-  """
-  source: String
   state: String!
   taskId: String
   terminal: Boolean!
@@ -7262,11 +7259,19 @@ type Sandbox {
   """
   domains: [SandboxDomain!]!
   environmentId: String!
+  """
+  Why the sandbox failed. Null unless it failed; an image pull failure stays reported after the sandbox is destroyed.
+  """
+  failureReason: SandboxFailureReason
   id: ID!
   """
   Minutes of inactivity before the sandbox is destroyed. 0 means it never idles out; null means unknown, including for a destroyed sandbox.
   """
   idleTimeoutMinutes: Int
+  """
+  The external registry image the sandbox booted from, as given at create (lowercased). Forks and checkpoint restores of it report null. Null for any other boot source.
+  """
+  image: String
   networkIsolation: SandboxNetworkIsolation!
   """
   Hostname on the environment's private network, e.g. <name>.railway.internal, reachable on any port from services in that environment. Null when the VM is isolated or its private endpoint isn't registered yet.
@@ -7365,6 +7370,44 @@ type SandboxExecResult {
   stdout: String!
   timedOut: Boolean!
   truncated: Boolean!
+}
+
+"""
+Why a sandbox failed.
+"""
+enum SandboxFailureReason {
+  """
+  The image could not be unpacked.
+  """
+  IMAGE_BAD_IMAGE
+  """
+  The credentials cannot pull this image.
+  """
+  IMAGE_FORBIDDEN
+  """
+  The image reference is invalid.
+  """
+  IMAGE_INVALID
+  """
+  The image or tag does not exist.
+  """
+  IMAGE_NOT_FOUND
+  """
+  The image is larger than allowed.
+  """
+  IMAGE_TOO_LARGE
+  """
+  The registry needs credentials, or rejected the ones given.
+  """
+  IMAGE_UNAUTHORIZED
+  """
+  The image is in a format or for a platform sandboxes cannot run.
+  """
+  IMAGE_UNSUPPORTED
+  """
+  Any other failure.
+  """
+  UNKNOWN
 }
 
 """
