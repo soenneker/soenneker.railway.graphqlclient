@@ -12,13 +12,27 @@ namespace Soenneker.Railway.GraphQlClient;
 
 public sealed class GraphQlHttpClient : IGraphQlClient
 {
+    private static readonly JsonSerializerOptions _defaults = CreateDefaults();
     private readonly HttpClient _httpClient;
     private readonly JsonSerializerOptions _serializerOptions;
+
+    private static JsonSerializerOptions CreateDefaults()
+    {
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web) { TypeInfoResolver = GraphQlJsonContext.Default };
+        options.MakeReadOnly();
+        return options;
+    }
 
     public GraphQlHttpClient(HttpClient httpClient, JsonSerializerOptions? serializerOptions = null)
     {
         _httpClient = httpClient;
-        _serializerOptions = serializerOptions is null ? new JsonSerializerOptions(JsonSerializerDefaults.Web) : new JsonSerializerOptions(serializerOptions);
+        if (serializerOptions is null)
+        {
+            _serializerOptions = _defaults;
+            return;
+        }
+
+        _serializerOptions = new JsonSerializerOptions(serializerOptions);
         _serializerOptions.TypeInfoResolver ??= GraphQlJsonContext.Default;
     }
 
