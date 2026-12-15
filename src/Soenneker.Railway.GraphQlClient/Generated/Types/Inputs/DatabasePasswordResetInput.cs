@@ -12,6 +12,12 @@ public sealed partial class DatabasePasswordResetInput
     [JsonPropertyName("environmentId")]
     public string EnvironmentId { get; init; } = null!;
 
+    /// <summary>
+    /// Act on the database's read-only credential (the `READ_ONLY_` variables) instead of the read and write one: adds it where the database has none, and gives it a new password where it has one. Either way the database redeploys; an HA cluster restarts its members one at a time and the call returns before that ends (`rotationInProgress`).
+    /// </summary>
+    [JsonPropertyName("readOnly")]
+    public bool? ReadOnly { get; init; }
+
     [JsonPropertyName("serviceId")]
     public string ServiceId { get; init; } = null!;
 

@@ -23,7 +23,7 @@ public sealed partial class GetBucketS3CredentialsRequestBuilder
     /// </summary>
     public ValueTask<GraphQlResponse<GetBucketS3CredentialsData>> Execute(GetBucketS3CredentialsVariables request, CancellationToken cancellationToken = default)
     {
-        const string gqlQuery = @"query GetBucketS3Credentials($bucketId: String!, $environmentId: String!, $projectId: String!) { bucketS3Credentials(bucketId: $bucketId, environmentId: $environmentId, projectId: $projectId) { accessKeyId bucketName createdAt endpoint region secretAccessKey urlStyle } }";
+        const string gqlQuery = @"query GetBucketS3Credentials($bucketId: String!, $environmentId: String!, $projectId: String!, $readOnly: Boolean) { bucketS3Credentials(bucketId: $bucketId, environmentId: $environmentId, projectId: $projectId, readOnly: $readOnly) { accessKeyId bucketName createdAt endpoint region secretAccessKey urlStyle } }";
         return _graphQlClient.Execute<GetBucketS3CredentialsData>(gqlQuery, request, cancellationToken);
     }
 

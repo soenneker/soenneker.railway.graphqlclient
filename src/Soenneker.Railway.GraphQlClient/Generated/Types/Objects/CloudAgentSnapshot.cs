@@ -22,6 +22,12 @@ public sealed partial class CloudAgentSnapshot
     public string? LatestPrompt { get; init; }
 
     /// <summary>
+    /// The session's name: the title its owner set, else its first generated title, which later prompts don't change (title follows the latest prompt). Falls back to title. Null until either exists or if you can't manage this agent.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; init; }
+
+    /// <summary>
     /// The session's first prompt, truncated for display. Null if none was reported or you can't manage this agent.
     /// </summary>
     [JsonPropertyName("prompt")]

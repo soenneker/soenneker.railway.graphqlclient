@@ -22,7 +22,7 @@ public sealed partial class GetDatabasePasswordRotationProgressRequestBuilder
     /// </summary>
     public ValueTask<GraphQlResponse<GetDatabasePasswordRotationProgressData>> Execute(GetDatabasePasswordRotationProgressVariables request, CancellationToken cancellationToken = default)
     {
-        const string gqlQuery = @"query GetDatabasePasswordRotationProgress($environmentId: String!, $serviceId: String!) { databasePasswordRotationProgress(environmentId: $environmentId, serviceId: $serviceId) { completedMembers error memberServiceId memberServiceName phase } }";
+        const string gqlQuery = @"query GetDatabasePasswordRotationProgress($environmentId: String!, $readOnly: Boolean, $serviceId: String!) { databasePasswordRotationProgress(environmentId: $environmentId, readOnly: $readOnly, serviceId: $serviceId) { completedMembers error memberServiceId memberServiceName phase } }";
         return _graphQlClient.Execute<GetDatabasePasswordRotationProgressData>(gqlQuery, request, cancellationToken);
     }
 

@@ -10,7 +10,7 @@ namespace Soenneker.Railway.GraphQlClient;
 public sealed partial class GetHttpDurationMetricsData
 {
     /// <summary>
-    /// Get HTTP request duration metrics for a service (avg, p50, p90, p95, p99)
+    /// Get HTTP request duration metrics for a service (avg, p50, p90, p95, p99). Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `http{service=api} rollup histogram(total_duration) | p95`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("httpDurationMetrics")]
     public HttpDurationMetricsResult HttpDurationMetrics { get; init; } = null!;

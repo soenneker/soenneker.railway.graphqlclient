@@ -11,7 +11,7 @@ namespace Soenneker.Railway.GraphQlClient;
 public sealed partial class GetTracesData
 {
     /// <summary>
-    /// Traces of an environment with at least one span matching the filter, newest first
+    /// Traces of an environment with at least one span matching the filter, newest first. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `traces{service=api}`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("traces")]
     public List<TraceSummary> Traces { get; init; } = [];

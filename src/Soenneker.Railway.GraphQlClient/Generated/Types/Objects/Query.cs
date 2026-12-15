@@ -74,7 +74,7 @@ public sealed partial class Query
     public List<BucketS3CompatibleCredentials> BucketS3Credentials { get; init; } = [];
 
     /// <summary>
-    /// Fetch logs for a build
+    /// Fetch logs for a build. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `build_logs{deployment=&lt;id&gt;}`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("buildLogs")]
     public List<Log> BuildLogs { get; init; } = [];
@@ -120,6 +120,12 @@ public sealed partial class Query
     /// </summary>
     [JsonPropertyName("cloudAgentConsoleSessions")]
     public QueryCloudAgentConsoleSessionsConnection? CloudAgentConsoleSessions { get; init; }
+
+    /// <summary>
+    /// The names of a chat's outputs, each turn that put something out, as cloudAgentOutputName gave them. Requires permission to manage the agent.
+    /// </summary>
+    [JsonPropertyName("cloudAgentOutputNames")]
+    public List<CloudAgentOutputName> CloudAgentOutputNames { get; init; } = [];
 
     /// <summary>
     /// Read a task turn without waking the VM: the latest on the agent/session, or taskId's.
@@ -188,7 +194,7 @@ public sealed partial class Query
     public QueryDeploymentInstanceExecutionsConnection DeploymentInstanceExecutions { get; init; } = null!;
 
     /// <summary>
-    /// Fetch logs for a deployment
+    /// Fetch logs for a deployment. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `logs{deployment=&lt;id&gt;}`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("deploymentLogs")]
     public List<Log> DeploymentLogs { get; init; } = [];
@@ -218,7 +224,7 @@ public sealed partial class Query
     public CloudAgent? DevNewLandingTarget { get; init; }
 
     /// <summary>
-    /// Fetch individual DNS query logs for an environment
+    /// Fetch individual DNS query logs for an environment. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `dns{service=api}`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("dnsQueryLogs")]
     public List<DnsQueryLog> DnsQueryLogs { get; init; } = [];
@@ -278,7 +284,7 @@ public sealed partial class Query
     public ProjectHistoryConnection EnvironmentHistory { get; init; } = null!;
 
     /// <summary>
-    /// Fetch logs for a project environment. Build logs are excluded unless a snapshot ID is explicitly provided in the filter
+    /// Fetch logs for a project environment. Build logs are excluded unless a snapshot ID is explicitly provided in the filter. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `logs{service=api level=error}`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("environmentLogs")]
     public List<Log> EnvironmentLogs { get; init; } = [];
@@ -398,25 +404,25 @@ public sealed partial class Query
     public List<string> GithubWritableScopes { get; init; } = [];
 
     /// <summary>
-    /// Get HTTP request duration metrics for a service (avg, p50, p90, p95, p99)
+    /// Get HTTP request duration metrics for a service (avg, p50, p90, p95, p99). Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `http{service=api} rollup histogram(total_duration) | p95`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("httpDurationMetrics")]
     public HttpDurationMetricsResult HttpDurationMetrics { get; init; } = null!;
 
     /// <summary>
-    /// Fetch HTTP logs for a deployment
+    /// Fetch HTTP logs for a deployment. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `http{deployment=&lt;id&gt;}`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("httpLogs")]
     public List<HttpLog> HttpLogs { get; init; } = [];
 
     /// <summary>
-    /// Get HTTP request metrics for a service
+    /// Get HTTP request metrics for a service. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `http{service=api} rollup count`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("httpMetrics")]
     public HttpMetricsResult HttpMetrics { get; init; } = null!;
 
     /// <summary>
-    /// Get HTTP request metrics for a service, grouped by status code
+    /// Get HTTP request metrics for a service, grouped by status code. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `http{service=api} rollup count by http_status`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("httpMetricsGroupedByStatus")]
     public List<HttpMetricsByStatusResult> HttpMetricsGroupedByStatus { get; init; } = [];
@@ -440,7 +446,7 @@ public sealed partial class Query
     public User Me { get; init; } = null!;
 
     /// <summary>
-    /// Get metrics for a project, environment, and service
+    /// Get metrics for a project, environment, and service. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `metric railway.cpu.time{service=api} | sum | rate`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("metrics")]
     public List<MetricsResult> Metrics { get; init; } = [];
@@ -458,7 +464,7 @@ public sealed partial class Query
     public MysqlPitrRestorableWindow MysqlPitrRestorableWindow { get; init; } = null!;
 
     /// <summary>
-    /// Fetch individual network flow logs for an environment
+    /// Fetch individual network flow logs for an environment. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `flows{service=api}`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("networkFlowLogs")]
     public List<NetworkFlowLog> NetworkFlowLogs { get; init; } = [];
@@ -884,13 +890,13 @@ public sealed partial class Query
     public int TemplatesCount { get; init; }
 
     /// <summary>
-    /// The spans of one trace, oldest first. Only spans belonging to the environment are returned
+    /// The spans of one trace, oldest first. Only spans belonging to the environment are returned. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `spans{trace_id=&lt;id&gt;}`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("trace")]
     public List<TraceSpan> Trace { get; init; } = [];
 
     /// <summary>
-    /// Traces of an environment with at least one span matching the filter, newest first
+    /// Traces of an environment with at least one span matching the filter, newest first. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `traces{service=api}`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("traces")]
     public List<TraceSummary> Traces { get; init; } = [];

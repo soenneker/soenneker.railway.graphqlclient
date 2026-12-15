@@ -97,10 +97,8 @@ enum ActiveFeatureFlag {
   CONNECTOR_TUNNELS
   CS_MCP_EXPRESS
   MAGIC_CONFIG
-  PREVIEW_DATABASE_ENGINES
   PRIORITY_BOARDING
   RAILQL
-  RAILQL_TOPK
   RAILWAY_AGENT_DASHBOARD
   RAILWAY_AUTOMATIONS
   TRACING
@@ -162,8 +160,12 @@ enum ActivePlatformFlag {
   RADAR_HTTP_PATTERN_DETECTION
   RADAR_SIGNUP_ENFORCE
   RAILQL_ROLLOUT
+  RBS_FREE_PLAN_DEFAULT
+  RBS_HOBBY_PLAN_DEFAULT
+  RBS_PRO_PLAN_DEFAULT
   RELAY_SPEND_RESERVATION_KILLSWITCH
   RESTRICTED_SOURCE_REUSE_ENFORCE
+  RESTRICTED_WORKSPACE_API_ENFORCE
   RESTRICTION_ABUSE_QUEUE
   SECRETS_SHADOW_COMPARE_SAMPLE
   SECRET_SCANNING_EMAIL
@@ -191,6 +193,7 @@ enum ActivePlatformFlag {
 }
 
 enum ActiveProjectFeatureFlag {
+  BUCKET_FORKS
   LEGACY_CONFIG_AS_CODE
   OTEL_METRICS
   PLACEHOLDER
@@ -939,6 +942,17 @@ type CloudAgentGithubAccess {
   repo: String
 }
 
+"""
+The name of one output of a chat: a turn that put something out, named once by what it did.
+"""
+type CloudAgentOutputName {
+  name: String!
+  """
+  The key of the message that started the turn, as the agent's history gives it.
+  """
+  turnKey: String!
+}
+
 type CloudAgentRepository {
   path: String!
   repo: String!
@@ -966,6 +980,10 @@ type CloudAgentSnapshot {
   The session's latest prompt, truncated for display. Null if none was reported or you can't manage this agent.
   """
   latestPrompt: String
+  """
+  The session's name: the title its owner set, else its first generated title, which later prompts don't change (title follows the latest prompt). Falls back to title. Null until either exists or if you can't manage this agent.
+  """
+  name: String
   """
   The session's first prompt, truncated for display. Null if none was reported or you can't manage this agent.
   """
@@ -1747,6 +1765,10 @@ type DNSRecords {
 input DatabasePasswordResetInput {
   databaseType: String!
   environmentId: String!
+  """
+  Act on the database's read-only credential (the `READ_ONLY_` variables) instead of the read and write one: adds it where the database has none, and gives it a new password where it has one. Either way the database redeploys; an HA cluster restarts its members one at a time and the call returns before that ends (`rotationInProgress`).
+  """
+  readOnly: Boolean
   serviceId: String!
 }
 
@@ -3157,7 +3179,7 @@ type Mutation {
   """
   Reset the credentials for a bucket in an environment
   """
-  bucketCredentialsReset(bucketId: String!, environmentId: String!, projectId: String!, redeployDependents: Boolean): BucketS3CompatibleCredentials!
+  bucketCredentialsReset(bucketId: String!, environmentId: String!, projectId: String!, readOnly: Boolean, redeployDependents: Boolean): BucketS3CompatibleCredentials!
   """
   Updates a bucket.
   """
@@ -3234,6 +3256,10 @@ type Mutation {
   Mark the agent's finished and failed sessions as seen, or only sessionId's. Requires permission to manage the agent.
   """
   cloudAgentMarkSeen(cloudAgentId: ID!, sessionId: String): Boolean!
+  """
+  Name one output of a chat (a turn that puts something out) once, by what the turn does: from what it asked, the agent's plan and, once done, its reply. A turn already named keeps its name. Null when nothing usable came of it. Requires permission to manage the agent.
+  """
+  cloudAgentOutputName(ask: String!, chatName: String, cloudAgentId: ID!, plan: [String!], reply: String, sessionId: String!, turnKey: String!): String
   """
   Create an agent in a workspace's Scratchpad.
   """
@@ -3770,6 +3796,10 @@ type Mutation {
   Execute a command inside a running sandbox.
   """
   sandboxExec(command: String!, environmentId: String!, id: String!, timeoutSec: Int): SandboxExecResult! @deprecated(reason: "Use sandbox.exec() in the Railway SDK or \u0060railway sandbox exec\u0060 in the CLI.")
+  """
+  Copy a running sandbox count times from one moment: its disk is captured once and every copy boots from that capture. Nothing is saved, and the source keeps running. Returns once the copies exist; each reports its own status and failureReason.
+  """
+  sandboxFork(input: SandboxForkInput!): [Sandbox!]!
   """
   Extend a sandbox's lifetime.
   """
@@ -4765,8 +4795,12 @@ enum PlatformFeatureFlag {
   RADAR_HTTP_PATTERN_DETECTION
   RADAR_SIGNUP_ENFORCE
   RAILQL_ROLLOUT
+  RBS_FREE_PLAN_DEFAULT
+  RBS_HOBBY_PLAN_DEFAULT
+  RBS_PRO_PLAN_DEFAULT
   RELAY_SPEND_RESERVATION_KILLSWITCH
   RESTRICTED_SOURCE_REUSE_ENFORCE
+  RESTRICTED_WORKSPACE_API_ENFORCE
   RESTRICTION_ABUSE_QUEUE
   SECRETS_SHADOW_COMPARE_SAMPLE
   SECRET_SCANNING_EMAIL
@@ -5538,9 +5572,9 @@ type Query {
   """
   Get the S3-compatible credentials for a bucket
   """
-  bucketS3Credentials(bucketId: String!, environmentId: String!, projectId: String!): [BucketS3CompatibleCredentials!]!
+  bucketS3Credentials(bucketId: String!, environmentId: String!, projectId: String!, readOnly: Boolean): [BucketS3CompatibleCredentials!]!
   """
-  Fetch logs for a build
+  Fetch logs for a build. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `build_logs{deployment=<id>}`. See https://docs.railway.com/observability/railql
   """
   buildLogs(deploymentId: String!, endDate: DateTime, filter: String, limit: Int, startDate: DateTime): [Log!]!
   """
@@ -5572,6 +5606,10 @@ type Query {
   """
   cloudAgentConsoleSessions(after: String, before: String, cloudAgentId: ID!, first: Int, last: Int): QueryCloudAgentConsoleSessionsConnection
   """
+  The names of a chat's outputs, each turn that put something out, as cloudAgentOutputName gave them. Requires permission to manage the agent.
+  """
+  cloudAgentOutputNames(cloudAgentId: ID!, sessionId: String!): [CloudAgentOutputName!]!
+  """
   Read a task turn without waking the VM: the latest on the agent/session, or taskId's.
   """
   cloudAgentTask(cloudAgentId: String!, sessionId: String!, taskId: String): CloudAgentTaskResult!
@@ -5602,7 +5640,7 @@ type Query {
   """
   Progress of the HA password rotation running for a cluster, or null when none is.
   """
-  databasePasswordRotationProgress(environmentId: String!, serviceId: String!): DatabasePasswordRotationProgress
+  databasePasswordRotationProgress(environmentId: String!, readOnly: Boolean, serviceId: String!): DatabasePasswordRotationProgress
   """
   Find a single deployment
   """
@@ -5616,7 +5654,7 @@ type Query {
   """
   deploymentInstanceExecutions(after: String, before: String, first: Int, input: DeploymentInstanceExecutionListInput!, last: Int): QueryDeploymentInstanceExecutionsConnection!
   """
-  Fetch logs for a deployment
+  Fetch logs for a deployment. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `logs{deployment=<id>}`. See https://docs.railway.com/observability/railql
   """
   deploymentLogs(deploymentId: String!, endDate: DateTime, filter: String, limit: Int, startDate: DateTime): [Log!]!
   """
@@ -5636,7 +5674,7 @@ type Query {
   """
   devNewLandingTarget: CloudAgent
   """
-  Fetch individual DNS query logs for an environment
+  Fetch individual DNS query logs for an environment. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `dns{service=api}`. See https://docs.railway.com/observability/railql
   """
   dnsQueryLogs(afterDate: String, afterLimit: Int, anchorDate: String, beforeDate: String, beforeLimit: Int, deploymentInstanceId: String, environmentId: String!, filter: String, serviceId: String): [DnsQueryLog!]!
   """
@@ -5676,7 +5714,7 @@ type Query {
   """
   environmentHistory(after: String, environmentId: String!, filter: HistoryFilterInput, first: Int): ProjectHistoryConnection!
   """
-  Fetch logs for a project environment. Build logs are excluded unless a snapshot ID is explicitly provided in the filter
+  Fetch logs for a project environment. Build logs are excluded unless a snapshot ID is explicitly provided in the filter. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `logs{service=api level=error}`. See https://docs.railway.com/observability/railql
   """
   environmentLogs(afterDate: String, afterLimit: Int, anchorDate: String, beforeDate: String, beforeLimit: Int, environmentId: String!, filter: String): [Log!]!
   """
@@ -5756,19 +5794,19 @@ type Query {
   """
   githubWritableScopes: [String!]!
   """
-  Get HTTP request duration metrics for a service (avg, p50, p90, p95, p99)
+  Get HTTP request duration metrics for a service (avg, p50, p90, p95, p99). Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `http{service=api} rollup histogram(total_duration) | p95`. See https://docs.railway.com/observability/railql
   """
   httpDurationMetrics(endDate: DateTime!, environmentId: String!, method: String, path: String, serviceId: String!, startDate: DateTime!, statusCode: Int, stepSeconds: Int): HttpDurationMetricsResult!
   """
-  Fetch HTTP logs for a deployment
+  Fetch HTTP logs for a deployment. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `http{deployment=<id>}`. See https://docs.railway.com/observability/railql
   """
   httpLogs(afterDate: String, afterLimit: Int, anchorDate: String, beforeDate: String, beforeLimit: Int, deploymentId: String!, endDate: String @deprecated(reason: "This argument has no effect. Use beforeDate/anchorDate/afterDate instead."), filter: String, limit: Int, startDate: String @deprecated(reason: "This argument has no effect. Use beforeDate/anchorDate/afterDate instead.")): [HttpLog!]!
   """
-  Get HTTP request metrics for a service
+  Get HTTP request metrics for a service. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `http{service=api} rollup count`. See https://docs.railway.com/observability/railql
   """
   httpMetrics(endDate: DateTime!, environmentId: String!, method: String, path: String, serviceId: String!, startDate: DateTime!, statusCode: Int, stepSeconds: Int): HttpMetricsResult!
   """
-  Get HTTP request metrics for a service, grouped by status code
+  Get HTTP request metrics for a service, grouped by status code. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `http{service=api} rollup count by http_status`. See https://docs.railway.com/observability/railql
   """
   httpMetricsGroupedByStatus(endDate: DateTime!, environmentId: String!, method: String, path: String, serviceId: String!, startDate: DateTime!, stepSeconds: Int): [HttpMetricsByStatusResult!]!
   """
@@ -5784,7 +5822,7 @@ type Query {
   """
   me: User!
   """
-  Get metrics for a project, environment, and service
+  Get metrics for a project, environment, and service. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `metric railway.cpu.time{service=api} | sum | rate`. See https://docs.railway.com/observability/railql
   """
   metrics(averagingWindowSeconds: Int, endDate: DateTime, environmentId: String, groupBy: [MetricTag!], includeDeleted: Boolean, measurements: [MetricMeasurement!]!, pluginId: String @deprecated(reason: "Plugins have been removed"), projectId: String, sampleRateSeconds: Int, serviceId: String, startDate: DateTime!, teamId: String @deprecated(reason: "Use workspaceId instead - teams are now workspaces"), volumeId: String, volumeInstanceExternalId: String, workspaceId: String): [MetricsResult!]!
   """
@@ -5796,7 +5834,7 @@ type Query {
   """
   mysqlPitrRestorableWindow(environmentId: String!, serviceId: String!): MysqlPitrRestorableWindow!
   """
-  Fetch individual network flow logs for an environment
+  Fetch individual network flow logs for an environment. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `flows{service=api}`. See https://docs.railway.com/observability/railql
   """
   networkFlowLogs(afterDate: String, afterLimit: Int, anchorDate: String, beforeDate: String, beforeLimit: Int, deploymentInstanceId: String, environmentId: String!, filter: String, serviceId: String): [NetworkFlowLog!]!
   """
@@ -6080,11 +6118,11 @@ type Query {
   """
   templatesCount: Int!
   """
-  The spans of one trace, oldest first. Only spans belonging to the environment are returned
+  The spans of one trace, oldest first. Only spans belonging to the environment are returned. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `spans{trace_id=<id>}`. See https://docs.railway.com/observability/railql
   """
   trace(environmentId: String!, maxSpans: Int, traceId: String!): [TraceSpan!]!
   """
-  Traces of an environment with at least one span matching the filter, newest first
+  Traces of an environment with at least one span matching the filter, newest first. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `traces{service=api}`. See https://docs.railway.com/observability/railql
   """
   traces(endDate: String, environmentId: String!, filter: String, limit: Int, serviceId: String, startDate: String): [TraceSummary!]!
   """
@@ -7272,6 +7310,10 @@ type Sandbox {
   The external registry image the sandbox booted from, as given at create (lowercased). Forks and checkpoint restores of it report null. Null for any other boot source.
   """
   image: String
+  """
+  Unique among the environment's live sandboxes. Null when unnamed.
+  """
+  name: String
   networkIsolation: SandboxNetworkIsolation!
   """
   Hostname on the environment's private network, e.g. <name>.railway.internal, reachable on any port from services in that environment. Null when the VM is isolated or its private endpoint isn't registered yet.
@@ -7304,6 +7346,10 @@ input SandboxCreateInput {
   Boot from an image in an external registry (e.g. python:3.12-slim). Mutually exclusive with template and sourceSandboxId.
   """
   image: String
+  """
+  The sandbox's name: 1 to 63 letters, digits, dots, dashes or underscores, starting with a letter or digit. Unique among the environment's live sandboxes; a taken name is refused.
+  """
+  name: String
   """
   Network access for the sandbox. Defaults to ISOLATED (no private network access). Public domains require PRIVATE to be selected explicitly.
   """
@@ -7408,6 +7454,34 @@ enum SandboxFailureReason {
   Any other failure.
   """
   UNKNOWN
+}
+
+input SandboxForkInput {
+  """
+  How many copies, 1 to 10. Defaults to 1. Refused when the plan's running sandboxes have no room for them all.
+  """
+  count: Int
+  environmentId: String!
+  """
+  Retrying with the same key returns the same sandboxes and never forks again. The same key with a different request is refused with IDEMPOTENCY_CONFLICT. Kept for 24 hours.
+  """
+  idempotencyKey: String
+  """
+  Minutes of inactivity before each copy is destroyed. Any value <= 0 means never idle out (plan-gated). Defaults to the plan's default idle timeout.
+  """
+  idleTimeoutMinutes: Int
+  """
+  One copy is named this; several are named <name>-1 to <name>-<count>. 1 to 63 letters, digits, dots, dashes or underscores, starting with a letter or digit, derived names included. Defaults to <source name or short id>-fork-<n>, free in the environment. A taken or invalid name refuses the whole call before anything is copied.
+  """
+  name: String
+  """
+  CPU and memory for every copy. Each omitted or null field uses the workspace's sandbox default.
+  """
+  resources: SandboxResourcesInput
+  """
+  The running sandbox to fork, in this environment.
+  """
+  sandboxId: String!
 }
 
 """
@@ -8176,7 +8250,7 @@ input StaleWhileRevalidateInput {
 
 type Subscription {
   """
-  Stream logs for a build
+  Stream logs for a build. Prefer the `railqlRows` subscription (RailQL), which streams the same data with filtering and paging: pass the environment's `environmentId` and a query such as `build_logs{deployment=<id>}`. See https://docs.railway.com/observability/railql
   """
   buildLogs(deploymentId: String!, filter: String, limit: Int): [Log!]!
   """
@@ -8192,15 +8266,15 @@ type Subscription {
   """
   deploymentInstanceExecutions(input: DeploymentInstanceExecutionInput!): DeploymentInstanceExecution!
   """
-  Stream logs for a deployment
+  Stream logs for a deployment. Prefer the `railqlRows` subscription (RailQL), which streams the same data with filtering and paging: pass the environment's `environmentId` and a query such as `logs{deployment=<id>}`. See https://docs.railway.com/observability/railql
   """
   deploymentLogs(deploymentId: String!, filter: String, limit: Int): [Log!]!
   """
-  Stream individual DNS query logs for an environment
+  Stream individual DNS query logs for an environment. Prefer the `railqlRows` subscription (RailQL), which streams the same data with filtering and paging: pass the environment's `environmentId` and a query such as `dns{service=api}`. See https://docs.railway.com/observability/railql
   """
   dnsQueryLogs(afterDate: String, afterLimit: Int, anchorDate: String, beforeDate: String, beforeLimit: Int, deploymentInstanceId: String, environmentId: String!, filter: String, serviceId: String): [DnsQueryLog!]!
   """
-  Stream logs for a project environment
+  Stream logs for a project environment. Prefer the `railqlRows` subscription (RailQL), which streams the same data with filtering and paging: pass the environment's `environmentId` and a query such as `logs{service=api level=error}`. See https://docs.railway.com/observability/railql
   """
   environmentLogs(afterDate: String, afterLimit: Int, anchorDate: String, beforeDate: String, beforeLimit: Int, environmentId: String!, filter: String): [Log!]!
   """
@@ -8208,11 +8282,11 @@ type Subscription {
   """
   environmentStagedPatch(environmentId: String!): EnvironmentPatch!
   """
-  Stream HTTP logs for a deployment
+  Stream HTTP logs for a deployment. Prefer the `railqlRows` subscription (RailQL), which streams the same data with filtering and paging: pass the environment's `environmentId` and a query such as `http{deployment=<id>}`. See https://docs.railway.com/observability/railql
   """
   httpLogs(afterDate: String, afterLimit: Int, anchorDate: String, beforeDate: String, beforeLimit: Int, deploymentId: String!, filter: String): [HttpLog!]!
   """
-  Stream network flow logs for an environment
+  Stream network flow logs for an environment. Prefer the `railqlRows` subscription (RailQL), which streams the same data with filtering and paging: pass the environment's `environmentId` and a query such as `flows{service=api}`. See https://docs.railway.com/observability/railql
   """
   networkFlowLogs(afterDate: String, afterLimit: Int, anchorDate: String, beforeDate: String, beforeLimit: Int, deploymentInstanceId: String, environmentId: String!, filter: String, serviceId: String): [NetworkFlowLog!]!
   """

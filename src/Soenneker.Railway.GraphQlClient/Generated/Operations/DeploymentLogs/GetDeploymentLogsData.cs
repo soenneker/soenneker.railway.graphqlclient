@@ -11,7 +11,7 @@ namespace Soenneker.Railway.GraphQlClient;
 public sealed partial class GetDeploymentLogsData
 {
     /// <summary>
-    /// Fetch logs for a deployment
+    /// Fetch logs for a deployment. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `logs{deployment=&lt;id&gt;}`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("deploymentLogs")]
     public List<Log> DeploymentLogs { get; init; } = [];

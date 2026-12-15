@@ -12,6 +12,9 @@ public sealed class GetDatabasePasswordRotationProgressVariables
     [JsonPropertyName("environmentId")]
     public string EnvironmentId { get; init; } = null!;
 
+    [JsonPropertyName("readOnly")]
+    public bool? ReadOnly { get; init; }
+
     [JsonPropertyName("serviceId")]
     public string ServiceId { get; init; } = null!;
 

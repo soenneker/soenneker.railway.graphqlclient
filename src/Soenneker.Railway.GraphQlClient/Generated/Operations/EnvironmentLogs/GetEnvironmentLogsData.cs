@@ -11,7 +11,7 @@ namespace Soenneker.Railway.GraphQlClient;
 public sealed partial class GetEnvironmentLogsData
 {
     /// <summary>
-    /// Fetch logs for a project environment. Build logs are excluded unless a snapshot ID is explicitly provided in the filter
+    /// Fetch logs for a project environment. Build logs are excluded unless a snapshot ID is explicitly provided in the filter. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `logs{service=api level=error}`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("environmentLogs")]
     public List<Log> EnvironmentLogs { get; init; } = [];

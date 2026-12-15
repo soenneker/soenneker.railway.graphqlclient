@@ -11,7 +11,7 @@ namespace Soenneker.Railway.GraphQlClient;
 public sealed partial class GetNetworkFlowLogsData
 {
     /// <summary>
-    /// Fetch individual network flow logs for an environment
+    /// Fetch individual network flow logs for an environment. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `flows{service=api}`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("networkFlowLogs")]
     public List<NetworkFlowLog> NetworkFlowLogs { get; init; } = [];

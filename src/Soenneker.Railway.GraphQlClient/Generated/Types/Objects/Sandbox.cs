@@ -41,6 +41,12 @@ public sealed partial class Sandbox
     [JsonPropertyName("image")]
     public string? Image { get; init; }
 
+    /// <summary>
+    /// Unique among the environment's live sandboxes. Null when unnamed.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; init; }
+
     [JsonPropertyName("networkIsolation")]
     public SandboxNetworkIsolation NetworkIsolation { get; init; }
 

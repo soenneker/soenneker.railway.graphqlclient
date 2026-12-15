@@ -23,6 +23,12 @@ public sealed partial class SandboxCreateInput
     public string? Image { get; init; }
 
     /// <summary>
+    /// The sandbox's name: 1 to 63 letters, digits, dots, dashes or underscores, starting with a letter or digit. Unique among the environment's live sandboxes; a taken name is refused.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; init; }
+
+    /// <summary>
     /// Network access for the sandbox. Defaults to ISOLATED (no private network access). Public domains require PRIVATE to be selected explicitly.
     /// </summary>
     [JsonPropertyName("networkIsolation")]

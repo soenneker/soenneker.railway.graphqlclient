@@ -19,6 +19,8 @@ public sealed partial class SandboxBuilder
 
     public SandboxExecRequestBuilder Exec => new SandboxExecRequestBuilder(_graphQlClient);
 
+    public SandboxForkRequestBuilder Fork => new SandboxForkRequestBuilder(_graphQlClient);
+
     public SandboxHeartbeatRequestBuilder Heartbeat => new SandboxHeartbeatRequestBuilder(_graphQlClient);
 
     public SandboxTemplateBuildRequestBuilder TemplateBuild => new SandboxTemplateBuildRequestBuilder(_graphQlClient);

@@ -10,7 +10,7 @@ namespace Soenneker.Railway.GraphQlClient;
 public sealed partial class GetHttpMetricsData
 {
     /// <summary>
-    /// Get HTTP request metrics for a service
+    /// Get HTTP request metrics for a service. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `http{service=api} rollup count`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("httpMetrics")]
     public HttpMetricsResult HttpMetrics { get; init; } = null!;

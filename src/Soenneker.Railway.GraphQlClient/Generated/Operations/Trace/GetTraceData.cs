@@ -11,7 +11,7 @@ namespace Soenneker.Railway.GraphQlClient;
 public sealed partial class GetTraceData
 {
     /// <summary>
-    /// The spans of one trace, oldest first. Only spans belonging to the environment are returned
+    /// The spans of one trace, oldest first. Only spans belonging to the environment are returned. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `spans{trace_id=&lt;id&gt;}`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("trace")]
     public List<TraceSpan> Trace { get; init; } = [];

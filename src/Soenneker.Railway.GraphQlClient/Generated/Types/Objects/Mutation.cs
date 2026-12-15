@@ -212,6 +212,12 @@ public sealed partial class Mutation
     public bool CloudAgentMarkSeen { get; init; }
 
     /// <summary>
+    /// Name one output of a chat (a turn that puts something out) once, by what the turn does: from what it asked, the agent's plan and, once done, its reply. A turn already named keeps its name. Null when nothing usable came of it. Requires permission to manage the agent.
+    /// </summary>
+    [JsonPropertyName("cloudAgentOutputName")]
+    public string? CloudAgentOutputName { get; init; }
+
+    /// <summary>
     /// Create an agent in a workspace's Scratchpad.
     /// </summary>
     [JsonPropertyName("cloudAgentScratchpadCreate")]
@@ -1014,6 +1020,12 @@ public sealed partial class Mutation
     /// </summary>
     [JsonPropertyName("sandboxExec")]
     public SandboxExecResult SandboxExec { get; init; } = null!;
+
+    /// <summary>
+    /// Copy a running sandbox count times from one moment: its disk is captured once and every copy boots from that capture. Nothing is saved, and the source keeps running. Returns once the copies exist; each reports its own status and failureReason.
+    /// </summary>
+    [JsonPropertyName("sandboxFork")]
+    public List<Sandbox> SandboxFork { get; init; } = [];
 
     /// <summary>
     /// Extend a sandbox's lifetime.

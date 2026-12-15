@@ -35,6 +35,8 @@ public sealed partial class CloudAgentBuilder
 
     public CloudAgentMarkSeenRequestBuilder MarkSeen => new CloudAgentMarkSeenRequestBuilder(_graphQlClient);
 
+    public CloudAgentOutputNameRequestBuilder OutputName => new CloudAgentOutputNameRequestBuilder(_graphQlClient);
+
     public CloudAgentSessionRenameRequestBuilder SessionRename => new CloudAgentSessionRenameRequestBuilder(_graphQlClient);
 
     public CloudAgentSleepRequestBuilder Sleep => new CloudAgentSleepRequestBuilder(_graphQlClient);

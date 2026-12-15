@@ -18,6 +18,9 @@ public sealed class BucketCredentialsResetVariables
     [JsonPropertyName("projectId")]
     public string ProjectId { get; init; } = null!;
 
+    [JsonPropertyName("readOnly")]
+    public bool? ReadOnly { get; init; }
+
     [JsonPropertyName("redeployDependents")]
     public bool? RedeployDependents { get; init; }
 

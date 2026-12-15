@@ -22,7 +22,7 @@ public sealed partial class BucketCredentialsResetRequestBuilder
     /// </summary>
     public ValueTask<GraphQlResponse<BucketCredentialsResetData>> Execute(BucketCredentialsResetVariables request, CancellationToken cancellationToken = default)
     {
-        const string gqlQuery = @"mutation BucketCredentialsReset($bucketId: String!, $environmentId: String!, $projectId: String!, $redeployDependents: Boolean) { bucketCredentialsReset(bucketId: $bucketId, environmentId: $environmentId, projectId: $projectId, redeployDependents: $redeployDependents) { accessKeyId bucketName createdAt endpoint region secretAccessKey urlStyle } }";
+        const string gqlQuery = @"mutation BucketCredentialsReset($bucketId: String!, $environmentId: String!, $projectId: String!, $readOnly: Boolean, $redeployDependents: Boolean) { bucketCredentialsReset(bucketId: $bucketId, environmentId: $environmentId, projectId: $projectId, readOnly: $readOnly, redeployDependents: $redeployDependents) { accessKeyId bucketName createdAt endpoint region secretAccessKey urlStyle } }";
         return _graphQlClient.Execute<BucketCredentialsResetData>(gqlQuery, request, cancellationToken);
     }
 

@@ -11,7 +11,7 @@ namespace Soenneker.Railway.GraphQlClient;
 public sealed partial class GetHttpMetricsGroupedByStatusData
 {
     /// <summary>
-    /// Get HTTP request metrics for a service, grouped by status code
+    /// Get HTTP request metrics for a service, grouped by status code. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `http{service=api} rollup count by http_status`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("httpMetricsGroupedByStatus")]
     public List<HttpMetricsByStatusResult> HttpMetricsGroupedByStatus { get; init; } = [];

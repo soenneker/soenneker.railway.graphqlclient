@@ -8,7 +8,7 @@ namespace Soenneker.Railway.GraphQlClient;
 public sealed partial class Subscription
 {
     /// <summary>
-    /// Stream logs for a build
+    /// Stream logs for a build. Prefer the `railqlRows` subscription (RailQL), which streams the same data with filtering and paging: pass the environment's `environmentId` and a query such as `build_logs{deployment=&lt;id&gt;}`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("buildLogs")]
     public List<Log> BuildLogs { get; init; } = [];
@@ -32,19 +32,19 @@ public sealed partial class Subscription
     public DeploymentInstanceExecution DeploymentInstanceExecutions { get; init; } = null!;
 
     /// <summary>
-    /// Stream logs for a deployment
+    /// Stream logs for a deployment. Prefer the `railqlRows` subscription (RailQL), which streams the same data with filtering and paging: pass the environment's `environmentId` and a query such as `logs{deployment=&lt;id&gt;}`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("deploymentLogs")]
     public List<Log> DeploymentLogs { get; init; } = [];
 
     /// <summary>
-    /// Stream individual DNS query logs for an environment
+    /// Stream individual DNS query logs for an environment. Prefer the `railqlRows` subscription (RailQL), which streams the same data with filtering and paging: pass the environment's `environmentId` and a query such as `dns{service=api}`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("dnsQueryLogs")]
     public List<DnsQueryLog> DnsQueryLogs { get; init; } = [];
 
     /// <summary>
-    /// Stream logs for a project environment
+    /// Stream logs for a project environment. Prefer the `railqlRows` subscription (RailQL), which streams the same data with filtering and paging: pass the environment's `environmentId` and a query such as `logs{service=api level=error}`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("environmentLogs")]
     public List<Log> EnvironmentLogs { get; init; } = [];
@@ -56,13 +56,13 @@ public sealed partial class Subscription
     public EnvironmentPatch EnvironmentStagedPatch { get; init; } = null!;
 
     /// <summary>
-    /// Stream HTTP logs for a deployment
+    /// Stream HTTP logs for a deployment. Prefer the `railqlRows` subscription (RailQL), which streams the same data with filtering and paging: pass the environment's `environmentId` and a query such as `http{deployment=&lt;id&gt;}`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("httpLogs")]
     public List<HttpLog> HttpLogs { get; init; } = [];
 
     /// <summary>
-    /// Stream network flow logs for an environment
+    /// Stream network flow logs for an environment. Prefer the `railqlRows` subscription (RailQL), which streams the same data with filtering and paging: pass the environment's `environmentId` and a query such as `flows{service=api}`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("networkFlowLogs")]
     public List<NetworkFlowLog> NetworkFlowLogs { get; init; } = [];

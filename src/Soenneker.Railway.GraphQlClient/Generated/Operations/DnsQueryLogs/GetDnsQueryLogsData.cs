@@ -11,7 +11,7 @@ namespace Soenneker.Railway.GraphQlClient;
 public sealed partial class GetDnsQueryLogsData
 {
     /// <summary>
-    /// Fetch individual DNS query logs for an environment
+    /// Fetch individual DNS query logs for an environment. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `dns{service=api}`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("dnsQueryLogs")]
     public List<DnsQueryLog> DnsQueryLogs { get; init; } = [];

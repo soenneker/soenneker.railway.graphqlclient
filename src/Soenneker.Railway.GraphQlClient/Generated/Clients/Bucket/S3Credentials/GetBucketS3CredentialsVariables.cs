@@ -18,4 +18,7 @@ public sealed class GetBucketS3CredentialsVariables
     [JsonPropertyName("projectId")]
     public string ProjectId { get; init; } = null!;
 
+    [JsonPropertyName("readOnly")]
+    public bool? ReadOnly { get; init; }
+
 }

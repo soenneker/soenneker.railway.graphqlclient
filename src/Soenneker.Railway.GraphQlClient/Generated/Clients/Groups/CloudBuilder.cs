@@ -19,6 +19,8 @@ public sealed partial class CloudBuilder
 
     public GetCloudAgentConsoleSessionsRequestBuilder AgentConsoleSessions => new GetCloudAgentConsoleSessionsRequestBuilder(_graphQlClient);
 
+    public GetCloudAgentOutputNamesRequestBuilder AgentOutputNames => new GetCloudAgentOutputNamesRequestBuilder(_graphQlClient);
+
     public GetCloudAgentTaskRequestBuilder AgentTask => new GetCloudAgentTaskRequestBuilder(_graphQlClient);
 
     public GetCloudAgentTaskModelsRequestBuilder AgentTaskModels => new GetCloudAgentTaskModelsRequestBuilder(_graphQlClient);

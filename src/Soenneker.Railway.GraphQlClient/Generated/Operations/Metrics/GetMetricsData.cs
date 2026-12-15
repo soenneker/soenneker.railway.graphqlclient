@@ -11,7 +11,7 @@ namespace Soenneker.Railway.GraphQlClient;
 public sealed partial class GetMetricsData
 {
     /// <summary>
-    /// Get metrics for a project, environment, and service
+    /// Get metrics for a project, environment, and service. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `metric railway.cpu.time{service=api} | sum | rate`. See https://docs.railway.com/observability/railql
     /// </summary>
     [JsonPropertyName("metrics")]
     public List<MetricsResult> Metrics { get; init; } = [];
