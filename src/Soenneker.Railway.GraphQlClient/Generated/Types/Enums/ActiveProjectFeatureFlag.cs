@@ -7,6 +7,8 @@ public enum ActiveProjectFeatureFlag
 {
     BUCKETFORKS,
 
+    INBOUNDHOOKS,
+
     LEGACYCONFIGASCODE,
 
     OTELMETRICS,

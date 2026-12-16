@@ -35,8 +35,6 @@ public enum ActiveFeatureFlag
 
     RAILWAYAUTOMATIONS,
 
-    SANDBOXTOOLS,
-
     TRACING,
 
     VERIFIERS,

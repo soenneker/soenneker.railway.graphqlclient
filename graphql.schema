@@ -102,7 +102,6 @@ enum ActiveFeatureFlag {
   RAILQL
   RAILWAY_AGENT_DASHBOARD
   RAILWAY_AUTOMATIONS
-  SANDBOX_TOOLS
   TRACING
   VERIFIERS
   VM_STORAGE_TRACES
@@ -131,6 +130,8 @@ enum ActivePlatformFlag {
   DEMO_PERCENTAGE_ROLLOUT
   DEPLOYMENT_ARCHIVE_PRODUCE
   DEPLOYMENT_DIAGNOSIS_KILLSWITCH
+  DEPLOYMENT_RETENTION_ARCHIVE
+  DEPLOYMENT_RETENTION_SEED
   DEPLOY_SUPERSEDE_ON_PUSH
   DEV_STUDIO
   DEV_STUDIO_ANON_PROVISIONS
@@ -141,6 +142,7 @@ enum ActivePlatformFlag {
   ENVIRONMENT_PATCH_ARCHIVE_READ
   ENVIRONMENT_PATCH_ARCHIVE_READ_SIMULATE
   ENVIRONMENT_PATCH_PRUNE
+  INBOUND_HOOKS_RECEIVER
   KAFKA_EPHEMERAL_ENVIRONMENT_UPDATES
   LIVENESS_DEFAULT_ON
   LOGS_LONG_WINDOW_CHUNKING
@@ -165,6 +167,7 @@ enum ActivePlatformFlag {
   RADAR_HTTP_PATTERN_DETECTION
   RADAR_SIGNUP_ENFORCE
   RAILQL_GET_LOGS_NUDGE
+  RAILQL_HIDE_OLD_MCP_TOOLS
   RAILQL_ROLLOUT
   RBS_FREE_PLAN_DEFAULT
   RBS_HOBBY_PLAN_DEFAULT
@@ -186,7 +189,6 @@ enum ActivePlatformFlag {
   STRIPE_METERS_NEW_ACCOUNTS
   STRIPE_METERS_SHADOW_ENABLED
   STRIPE_WEBHOOK_DISPUTE_CANCELLATION
-  SUSPICIOUS_ACTIVITY_LOCK_ENFORCE
   TRIAL_RELAY_MODEL_ALLOWLIST_KILLSWITCH
   UPDATED_VM_QUERIES
   USAGE_SETTLED_DAY_CACHE
@@ -201,6 +203,7 @@ enum ActivePlatformFlag {
 
 enum ActiveProjectFeatureFlag {
   BUCKET_FORKS
+  INBOUND_HOOKS
   LEGACY_CONFIG_AS_CODE
   OTEL_METRICS
   PLACEHOLDER
@@ -1064,6 +1067,10 @@ type CloudAgentSource {
   """
   serviceId: String
   """
+  The services the task needs running in the agent's machine, and how their bring-up went. Null when none was asked for.
+  """
+  stack: CloudAgentStack
+  """
   Clone progress. Failed never blocks the agent; only CLONING should hold a launch. Null while a first Ship is creating the repository's service (its outcome is cloudAgentShipState).
   """
   status: CloudAgentSourceStatus
@@ -1091,6 +1098,53 @@ enum CloudAgentSourceStatus {
   CLONING
   FAILED
   READY
+}
+
+"""
+The services a cloud agent's task needs running in its own machine, as picked from its first message, and how their bring-up with `railway stack` went. Names only.
+"""
+type CloudAgentStack {
+  """
+  classifier | launched_from | nothing: what decided.
+  """
+  basis: String
+  """
+  Databases added because a running service reads them.
+  """
+  dependencies: [String!]!
+  """
+  With FAILED: the services that did not come up.
+  """
+  failedServices: [String!]
+  """
+  The environment's services that do not run here.
+  """
+  leftOut: [String!]!
+  """
+  With FAILED: why, in a sentence for the person.
+  """
+  reason: String
+  """
+  The services the task needs, as picked.
+  """
+  services: [String!]!
+  state: CloudAgentStackState!
+  updatedAt: DateTime!
+  """
+  Why these services, in a short line for a person.
+  """
+  why: String
+}
+
+"""
+Where a cloud agent's stack is: Jev still picking, nothing needed, handed to the engine, running, or failed.
+"""
+enum CloudAgentStackState {
+  ASSESSING
+  FAILED
+  NONE
+  STARTING
+  UP
 }
 
 """
@@ -4775,6 +4829,8 @@ enum PlatformFeatureFlag {
   DEMO_PERCENTAGE_ROLLOUT
   DEPLOYMENT_ARCHIVE_PRODUCE
   DEPLOYMENT_DIAGNOSIS_KILLSWITCH
+  DEPLOYMENT_RETENTION_ARCHIVE
+  DEPLOYMENT_RETENTION_SEED
   DEPLOY_SUPERSEDE_ON_PUSH
   DEV_STUDIO
   DEV_STUDIO_ANON_PROVISIONS
@@ -4785,6 +4841,7 @@ enum PlatformFeatureFlag {
   ENVIRONMENT_PATCH_ARCHIVE_READ
   ENVIRONMENT_PATCH_ARCHIVE_READ_SIMULATE
   ENVIRONMENT_PATCH_PRUNE
+  INBOUND_HOOKS_RECEIVER
   KAFKA_EPHEMERAL_ENVIRONMENT_UPDATES
   LIVENESS_DEFAULT_ON
   LOGS_LONG_WINDOW_CHUNKING
@@ -4809,6 +4866,7 @@ enum PlatformFeatureFlag {
   RADAR_HTTP_PATTERN_DETECTION
   RADAR_SIGNUP_ENFORCE
   RAILQL_GET_LOGS_NUDGE
+  RAILQL_HIDE_OLD_MCP_TOOLS
   RAILQL_ROLLOUT
   RBS_FREE_PLAN_DEFAULT
   RBS_HOBBY_PLAN_DEFAULT
@@ -4830,7 +4888,6 @@ enum PlatformFeatureFlag {
   STRIPE_METERS_NEW_ACCOUNTS
   STRIPE_METERS_SHADOW_ENABLED
   STRIPE_WEBHOOK_DISPUTE_CANCELLATION
-  SUSPICIOUS_ACTIVITY_LOCK_ENFORCE
   TRIAL_RELAY_MODEL_ALLOWLIST_KILLSWITCH
   UPDATED_VM_QUERIES
   USAGE_SETTLED_DAY_CACHE
@@ -7651,6 +7708,10 @@ type Service implements Node {
   Null for an ordinary service.
   """
   kind: ServiceKind
+  """
+  Whether liveness checks run for this service: it has the LIVENESS_CHECKS flag or the LIVENESS_DEFAULT_ON rollout covers it.
+  """
+  livenessEnabled: Boolean!
   name: String!
   """
   The takedown notice blocking deployment, readable by workspace members and staff. Public-project visibility does not grant notice access.

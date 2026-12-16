@@ -56,6 +56,12 @@ public sealed partial class CloudAgentSource
     public string? ServiceId { get; init; }
 
     /// <summary>
+    /// The services the task needs running in the agent's machine, and how their bring-up went. Null when none was asked for.
+    /// </summary>
+    [JsonPropertyName("stack")]
+    public CloudAgentStack? Stack { get; init; }
+
+    /// <summary>
     /// Clone progress. Failed never blocks the agent; only CLONING should hold a launch. Null while a first Ship is creating the repository's service (its outcome is cloudAgentShipState).
     /// </summary>
     [JsonPropertyName("status")]
