@@ -27,5 +27,7 @@ public sealed partial class DeploymentBuilder
 
     public DeploymentRollbackRequestBuilder Rollback => new DeploymentRollbackRequestBuilder(_graphQlClient);
 
+    public DeploymentSleepRequestBuilder Sleep => new DeploymentSleepRequestBuilder(_graphQlClient);
+
     public DeploymentStopRequestBuilder Stop => new DeploymentStopRequestBuilder(_graphQlClient);
 }

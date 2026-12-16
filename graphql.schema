@@ -91,6 +91,7 @@ enum ActiveFeatureFlag {
   AGENT_BYOK_FIREWORKS
   AGENT_FORKS_V2
   AGENT_IAC_BACKBONE
+  AUTOMATION_TEMPLATES
   CLEARANCE
   CLOUD_AGENT_BUILDER
   CLOUD_AGENT_ROOTFS_SIZE
@@ -101,6 +102,7 @@ enum ActiveFeatureFlag {
   RAILQL
   RAILWAY_AGENT_DASHBOARD
   RAILWAY_AUTOMATIONS
+  SANDBOX_TOOLS
   TRACING
   VERIFIERS
   VM_STORAGE_TRACES
@@ -138,8 +140,11 @@ enum ActivePlatformFlag {
   ENVIRONMENT_PATCH_ARCHIVE_PRODUCE
   ENVIRONMENT_PATCH_ARCHIVE_READ
   ENVIRONMENT_PATCH_ARCHIVE_READ_SIMULATE
+  ENVIRONMENT_PATCH_PRUNE
   KAFKA_EPHEMERAL_ENVIRONMENT_UPDATES
+  LIVENESS_DEFAULT_ON
   LOGS_LONG_WINDOW_CHUNKING
+  MANAGED_VOLUME_MIGRATION_KILLSWITCH
   MCP_OAUTH_AUDIENCE_ENFORCE
   MCP_OAUTH_CIMD
   MCP_OAUTH_SCOPE_CHALLENGES
@@ -159,6 +164,7 @@ enum ActivePlatformFlag {
   RADAR_DNS_ANON_ENFORCEMENT
   RADAR_HTTP_PATTERN_DETECTION
   RADAR_SIGNUP_ENFORCE
+  RAILQL_GET_LOGS_NUDGE
   RAILQL_ROLLOUT
   RBS_FREE_PLAN_DEFAULT
   RBS_HOBBY_PLAN_DEFAULT
@@ -180,6 +186,7 @@ enum ActivePlatformFlag {
   STRIPE_METERS_NEW_ACCOUNTS
   STRIPE_METERS_SHADOW_ENABLED
   STRIPE_WEBHOOK_DISPUTE_CANCELLATION
+  SUSPICIOUS_ACTIVITY_LOCK_ENFORCE
   TRIAL_RELAY_MODEL_ALLOWLIST_KILLSWITCH
   UPDATED_VM_QUERIES
   USAGE_SETTLED_DAY_CACHE
@@ -1766,7 +1773,7 @@ input DatabasePasswordResetInput {
   databaseType: String!
   environmentId: String!
   """
-  Act on the database's read-only credential (the `READ_ONLY_` variables) instead of the read and write one: adds it where the database has none, and gives it a new password where it has one. Either way the database redeploys; an HA cluster restarts its members one at a time and the call returns before that ends (`rotationInProgress`).
+  Act on the database's read-only credential (the `READONLY_` variables) instead of the read and write one: adds it where the database has none, and gives it a new password where it has one. Either way the database redeploys; an HA cluster restarts its members one at a time and the call returns before that ends (`rotationInProgress`).
   """
   readOnly: Boolean
   serviceId: String!
@@ -3317,7 +3324,7 @@ type Mutation {
   """
   customDomainDelete(id: String!): Boolean!
   """
-  Issues a new certificate
+  Requests a new certificate for a custom domain. Refused while the current certificate is valid for more than 30 days, and within 15 minutes of the previous request for the domain.
   """
   customDomainIssueCertificate(id: String!): Boolean!
   """
@@ -3364,6 +3371,10 @@ type Mutation {
   Rolls back to a deployment.
   """
   deploymentRollback(id: String!): Boolean!
+  """
+  Puts a Serverless deployment to sleep now, as an idle one sleeps. The next request wakes it.
+  """
+  deploymentSleep(id: String!): Boolean!
   """
   Stops a deployment.
   """
@@ -4773,8 +4784,11 @@ enum PlatformFeatureFlag {
   ENVIRONMENT_PATCH_ARCHIVE_PRODUCE
   ENVIRONMENT_PATCH_ARCHIVE_READ
   ENVIRONMENT_PATCH_ARCHIVE_READ_SIMULATE
+  ENVIRONMENT_PATCH_PRUNE
   KAFKA_EPHEMERAL_ENVIRONMENT_UPDATES
+  LIVENESS_DEFAULT_ON
   LOGS_LONG_WINDOW_CHUNKING
+  MANAGED_VOLUME_MIGRATION_KILLSWITCH
   MCP_OAUTH_AUDIENCE_ENFORCE
   MCP_OAUTH_CIMD
   MCP_OAUTH_SCOPE_CHALLENGES
@@ -4794,6 +4808,7 @@ enum PlatformFeatureFlag {
   RADAR_DNS_ANON_ENFORCEMENT
   RADAR_HTTP_PATTERN_DETECTION
   RADAR_SIGNUP_ENFORCE
+  RAILQL_GET_LOGS_NUDGE
   RAILQL_ROLLOUT
   RBS_FREE_PLAN_DEFAULT
   RBS_HOBBY_PLAN_DEFAULT
@@ -4815,6 +4830,7 @@ enum PlatformFeatureFlag {
   STRIPE_METERS_NEW_ACCOUNTS
   STRIPE_METERS_SHADOW_ENABLED
   STRIPE_WEBHOOK_DISPUTE_CANCELLATION
+  SUSPICIOUS_ACTIVITY_LOCK_ENFORCE
   TRIAL_RELAY_MODEL_ALLOWLIST_KILLSWITCH
   UPDATED_VM_QUERIES
   USAGE_SETTLED_DAY_CACHE
@@ -5954,7 +5970,7 @@ type Query {
   """
   publicStats: PublicStats!
   """
-  Evaluates a RailQL expression over exactly one of an environment or a workspace. A query that fails to compile, resolve or run is an error with `extensions.code` `RAILQL_QUERY_ERROR` and its problems in `extensions.diagnostics`, each shaped like `RailqlDiagnostic`. A caller without RailQL gets `RAILQL_NOT_ENABLED`
+  Evaluates a RailQL expression over exactly one of an environment or a workspace. A query that fails to compile, resolve or run is an error with `extensions.code` `RAILQL_QUERY_ERROR` and its problems in `extensions.diagnostics`, each shaped like `RailqlDiagnostic`. A workspace's usage needs the agent dashboard; a caller without it gets `RAILQL_NOT_ENABLED`
   """
   railqlQuery(endDate: DateTime, environmentId: String, histogram: RailqlHistogramInput, query: String!, rows: RailqlRowsInput, startDate: DateTime!, stepSeconds: Int, workspaceId: String): RailqlResult!
   """

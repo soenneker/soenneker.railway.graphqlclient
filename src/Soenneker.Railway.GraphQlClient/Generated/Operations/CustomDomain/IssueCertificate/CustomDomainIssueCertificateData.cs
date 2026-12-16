@@ -10,7 +10,7 @@ namespace Soenneker.Railway.GraphQlClient;
 public sealed partial class CustomDomainIssueCertificateData
 {
     /// <summary>
-    /// Issues a new certificate
+    /// Requests a new certificate for a custom domain. Refused while the current certificate is valid for more than 30 days, and within 15 minutes of the previous request for the domain.
     /// </summary>
     [JsonPropertyName("customDomainIssueCertificate")]
     public bool CustomDomainIssueCertificate { get; init; }

@@ -13,6 +13,8 @@ public enum ActiveFeatureFlag
 
     AGENTIACBACKBONE,
 
+    AUTOMATIONTEMPLATES,
+
     CLEARANCE,
 
     CLOUDAGENTBUILDER,
@@ -32,6 +34,8 @@ public enum ActiveFeatureFlag
     RAILWAYAGENTDASHBOARD,
 
     RAILWAYAUTOMATIONS,
+
+    SANDBOXTOOLS,
 
     TRACING,
 

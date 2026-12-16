@@ -302,7 +302,7 @@ public sealed partial class Mutation
     public bool CustomDomainDelete { get; init; }
 
     /// <summary>
-    /// Issues a new certificate
+    /// Requests a new certificate for a custom domain. Refused while the current certificate is valid for more than 30 days, and within 15 minutes of the previous request for the domain.
     /// </summary>
     [JsonPropertyName("customDomainIssueCertificate")]
     public bool CustomDomainIssueCertificate { get; init; }
@@ -372,6 +372,12 @@ public sealed partial class Mutation
     /// </summary>
     [JsonPropertyName("deploymentRollback")]
     public bool DeploymentRollback { get; init; }
+
+    /// <summary>
+    /// Puts a Serverless deployment to sleep now, as an idle one sleeps. The next request wakes it.
+    /// </summary>
+    [JsonPropertyName("deploymentSleep")]
+    public bool DeploymentSleep { get; init; }
 
     /// <summary>
     /// Stops a deployment.
