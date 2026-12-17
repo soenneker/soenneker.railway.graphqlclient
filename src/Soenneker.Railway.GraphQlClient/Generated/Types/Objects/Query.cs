@@ -818,6 +818,12 @@ public sealed partial class Query
     public SignalEvaluation SignalEvaluate { get; init; } = null!;
 
     /// <summary>
+    /// A flag rollout as its chat card draws it: step, last check and each goal's chart.
+    /// </summary>
+    [JsonPropertyName("signalRollout")]
+    public System.Text.Json.JsonElement? SignalRollout { get; init; }
+
+    /// <summary>
     /// List signals registered for an owner scope.
     /// </summary>
     [JsonPropertyName("signals")]

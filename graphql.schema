@@ -142,9 +142,9 @@ enum ActivePlatformFlag {
   ENVIRONMENT_PATCH_ARCHIVE_READ
   ENVIRONMENT_PATCH_ARCHIVE_READ_SIMULATE
   ENVIRONMENT_PATCH_PRUNE
+  GEMINI_DECISIONS_ROLLOUT
   INBOUND_HOOKS_RECEIVER
   KAFKA_EPHEMERAL_ENVIRONMENT_UPDATES
-  LIVENESS_DEFAULT_ON
   LOGS_LONG_WINDOW_CHUNKING
   MANAGED_VOLUME_MIGRATION_KILLSWITCH
   MCP_OAUTH_AUDIENCE_ENFORCE
@@ -180,6 +180,7 @@ enum ActivePlatformFlag {
   SECRET_SCANNING_EMAIL
   SECRET_SCANNING_REVOKE
   SERVICEINSTANCE_DATALOADER_FOR_STATIC_URL
+  SIGNAL_ROLLOUTS
   SPLIT_USAGE_QUERIES
   SSH_ANON_PROVISIONING
   SSH_ANON_REFUSE_NO_PTY
@@ -215,7 +216,6 @@ enum ActiveProjectFeatureFlag {
 
 enum ActiveServiceFeatureFlag {
   COPY_VOLUME_TO_ENVIRONMENT
-  LIVENESS_CHECKS
   PLACEHOLDER
   SKIPPED_BUILDS
   USE_DEPLOYMENT_VMS
@@ -2439,6 +2439,10 @@ type EnvironmentPatch implements Node {
   lastAppliedError: String
   message: String
   patch(decryptVariables: Boolean): EnvironmentConfig!
+  """
+  Whose staged changes these are: null for the environment's own, `agent:<id>` for a chat's.
+  """
+  stagingLane: String
   status: EnvironmentPatchStatus!
   updatedAt: DateTime!
   """
@@ -4841,9 +4845,9 @@ enum PlatformFeatureFlag {
   ENVIRONMENT_PATCH_ARCHIVE_READ
   ENVIRONMENT_PATCH_ARCHIVE_READ_SIMULATE
   ENVIRONMENT_PATCH_PRUNE
+  GEMINI_DECISIONS_ROLLOUT
   INBOUND_HOOKS_RECEIVER
   KAFKA_EPHEMERAL_ENVIRONMENT_UPDATES
-  LIVENESS_DEFAULT_ON
   LOGS_LONG_WINDOW_CHUNKING
   MANAGED_VOLUME_MIGRATION_KILLSWITCH
   MCP_OAUTH_AUDIENCE_ENFORCE
@@ -4879,6 +4883,7 @@ enum PlatformFeatureFlag {
   SECRET_SCANNING_EMAIL
   SECRET_SCANNING_REVOKE
   SERVICEINSTANCE_DATALOADER_FOR_STATIC_URL
+  SIGNAL_ROLLOUTS
   SPLIT_USAGE_QUERIES
   SSH_ANON_PROVISIONING
   SSH_ANON_REFUSE_NO_PTY
@@ -6142,6 +6147,10 @@ type Query {
   Evaluate a signal against an evaluation context (pure resolution; does not mutate registry state).
   """
   signalEvaluate(context: JSON!, name: String!, owner: String): SignalEvaluation!
+  """
+  A flag rollout as its chat card draws it: step, last check and each goal's chart.
+  """
+  signalRollout(projectId: String!, rolloutId: String!): JSON
   """
   List signals registered for an owner scope.
   """
@@ -7447,6 +7456,10 @@ input SandboxCreateInput {
   Fork an existing running sandbox in this environment. Mutually exclusive with template and image.
   """
   sourceSandboxId: String
+  """
+  Temporary RBS volumes to mount into the sandbox for its lifetime, in order. Supports up to 4 non-overlapping mounts; each specifies mountPath and either sizeMb (fresh volume) or forkOfVolumeId (an active durable VolumeInstance in this environment; all fork sources must be in the same zone in the sandbox's region).
+  """
+  tempVolumes: [SandboxTempVolumeInput!]
   template: SandboxTemplateInput
   """
   Environment variables baked into the sandbox, available to every command. Values may contain Railway variable references (e.g. ${{shared.FOO}}, ${{ServiceName.BAR}}), resolved at create time.
@@ -7642,6 +7655,24 @@ enum SandboxStatus {
 }
 
 """
+A temporary RBS volume mounted into the sandbox for its lifetime. Specify mountPath and exactly one of sizeMb or forkOfVolumeId.
+"""
+input SandboxTempVolumeInput {
+  """
+  ID of an active durable VolumeInstance in this environment to fork from (not a Volume metadata ID). All fork sources must be placed in the same zone in the sandbox's region. Mutually exclusive with sizeMb.
+  """
+  forkOfVolumeId: String
+  """
+  Canonical absolute non-root path inside the sandbox where the volume is mounted (e.g. /data).
+  """
+  mountPath: String!
+  """
+  Size in decimal MB for a fresh temporary volume. Must be positive and at most the plan's volume size limit. Mutually exclusive with forkOfVolumeId.
+  """
+  sizeMb: Int
+}
+
+"""
 The state of a template build, derived from its workflow and the existence of its checkpoint. READY means the checkpoint exists and can be booted.
 """
 type SandboxTemplateBuild {
@@ -7709,9 +7740,9 @@ type Service implements Node {
   """
   kind: ServiceKind
   """
-  Whether liveness checks run for this service: it has the LIVENESS_CHECKS flag or the LIVENESS_DEFAULT_ON rollout covers it.
+  Always true: liveness checks run for every service.
   """
-  livenessEnabled: Boolean!
+  livenessEnabled: Boolean! @deprecated(reason: "Liveness checks run for every service.")
   name: String!
   """
   The takedown notice blocking deployment, readable by workspace members and staff. Public-project visibility does not grant notice access.
@@ -8357,7 +8388,7 @@ type Subscription {
   """
   Subscribe to updates for the staged patch for a single environment.
   """
-  environmentStagedPatch(environmentId: String!): EnvironmentPatch!
+  environmentStagedPatch(chatId: String, cloudAgentId: String, environmentId: String!): EnvironmentPatch!
   """
   Stream HTTP logs for a deployment. Prefer the `railqlRows` subscription (RailQL), which streams the same data with filtering and paging: pass the environment's `environmentId` and a query such as `http{deployment=<id>}`. See https://docs.railway.com/observability/railql
   """

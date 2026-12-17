@@ -34,6 +34,12 @@ public sealed partial class EnvironmentPatch : Node
     [JsonPropertyName("patch")]
     public System.Text.Json.JsonElement Patch { get; init; }
 
+    /// <summary>
+    /// Whose staged changes these are: null for the environment's own, `agent:&lt;id&gt;` for a chat's.
+    /// </summary>
+    [JsonPropertyName("stagingLane")]
+    public string? StagingLane { get; init; }
+
     [JsonPropertyName("status")]
     public EnvironmentPatchStatus Status { get; init; }
 

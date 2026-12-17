@@ -64,6 +64,12 @@ public sealed partial class SandboxCreateInput
     [JsonPropertyName("sourceSandboxId")]
     public string? SourceSandboxId { get; init; }
 
+    /// <summary>
+    /// Temporary RBS volumes to mount into the sandbox for its lifetime, in order. Supports up to 4 non-overlapping mounts; each specifies mountPath and either sizeMb (fresh volume) or forkOfVolumeId (an active durable VolumeInstance in this environment; all fork sources must be in the same zone in the sandbox's region).
+    /// </summary>
+    [JsonPropertyName("tempVolumes")]
+    public List<SandboxTempVolumeInput>? TempVolumes { get; init; }
+
     [JsonPropertyName("template")]
     public SandboxTemplateInput? Template { get; init; }
 

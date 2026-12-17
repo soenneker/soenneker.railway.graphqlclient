@@ -542,6 +542,10 @@ public sealed partial class RailwayGraphQlClient
     public GetSignalEvaluateRequestBuilder GetSignalEvaluate => new GetSignalEvaluateRequestBuilder(_graphQlClient);
 
     /// <summary>
+    /// Builds and executes requests for the 'signalRollout' query.</summary>
+    public GetSignalRolloutRequestBuilder GetSignalRollout => new GetSignalRolloutRequestBuilder(_graphQlClient);
+
+    /// <summary>
     /// Builds and executes requests for the 'signals' query.</summary>
     public GetSignalsRequestBuilder GetSignals => new GetSignalsRequestBuilder(_graphQlClient);
 

@@ -51,7 +51,7 @@ public sealed partial class Service : Node
     public ServiceKind? Kind { get; init; }
 
     /// <summary>
-    /// Whether liveness checks run for this service: it has the LIVENESS_CHECKS flag or the LIVENESS_DEFAULT_ON rollout covers it.
+    /// Always true: liveness checks run for every service.
     /// </summary>
     [JsonPropertyName("livenessEnabled")]
     public bool LivenessEnabled { get; init; }
