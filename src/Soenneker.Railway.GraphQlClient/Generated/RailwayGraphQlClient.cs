@@ -74,6 +74,10 @@ public sealed partial class RailwayGraphQlClient
     public CustomerBuilder Customer => new CustomerBuilder(_graphQlClient);
 
     /// <summary>
+    /// Builds and executes grouped requests for the 'database' resource.</summary>
+    public DatabaseBuilder Database => new DatabaseBuilder(_graphQlClient);
+
+    /// <summary>
     /// Builds and executes grouped requests for the 'deployment' resource.</summary>
     public DeploymentBuilder Deployment => new DeploymentBuilder(_graphQlClient);
 
@@ -680,10 +684,6 @@ public sealed partial class RailwayGraphQlClient
     /// <summary>
     /// Builds and executes requests for the 'clearPitrHaWorkflowProgress' mutation.</summary>
     public ClearPitrHaWorkflowProgressRequestBuilder ClearPitrHaWorkflowProgress => new ClearPitrHaWorkflowProgressRequestBuilder(_graphQlClient);
-
-    /// <summary>
-    /// Builds and executes requests for the 'databasePasswordReset' mutation.</summary>
-    public DatabasePasswordResetRequestBuilder DatabasePasswordReset => new DatabasePasswordResetRequestBuilder(_graphQlClient);
 
     /// <summary>
     /// Builds and executes requests for the 'dockerComposeImport' mutation.</summary>

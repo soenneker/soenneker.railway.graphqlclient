@@ -23,7 +23,7 @@ public sealed partial class SandboxForkRequestBuilder
     /// </summary>
     public ValueTask<GraphQlResponse<SandboxForkData>> Execute(SandboxForkVariables request, CancellationToken cancellationToken = default)
     {
-        const string gqlQuery = @"mutation SandboxFork($input: SandboxForkInput!) { sandboxFork(input: $input) { createdAt domains { domain port prefix } environmentId failureReason id idleTimeoutMinutes image name networkIsolation privateDomain region status } }";
+        const string gqlQuery = @"mutation SandboxFork($input: SandboxForkInput!) { sandboxFork(input: $input) { createdAt destroyAfterIdleMinutes domains { domain port prefix } environmentId failureReason id idleTimeoutMinutes image name networkIsolation privateDomain region sleepAfterIdleMinutes status } }";
         return _graphQlClient.Execute<SandboxForkData>(gqlQuery, request, cancellationToken);
     }
 

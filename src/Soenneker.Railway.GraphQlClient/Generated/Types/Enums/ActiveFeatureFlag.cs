@@ -27,6 +27,8 @@ public enum ActiveFeatureFlag
 
     MAGICCONFIG,
 
+    MCPAPPS,
+
     PRIORITYBOARDING,
 
     RAILQL,
@@ -36,6 +38,8 @@ public enum ActiveFeatureFlag
     RAILWAYAUTOMATIONS,
 
     TRACING,
+
+    USAGERAILQL,
 
     VERIFIERS,
 

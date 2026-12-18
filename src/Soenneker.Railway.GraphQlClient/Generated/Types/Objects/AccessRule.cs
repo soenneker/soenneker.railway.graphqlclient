@@ -9,4 +9,10 @@ public sealed partial class AccessRule
     [JsonPropertyName("disallowed")]
     public string? Disallowed { get; init; }
 
+    /// <summary>
+    /// Set when a trial or Free workspace's project or service count is what refuses it.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public ResourceLimit? Limit { get; init; }
+
 }

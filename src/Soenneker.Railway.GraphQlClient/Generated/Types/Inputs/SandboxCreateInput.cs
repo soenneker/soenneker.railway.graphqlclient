@@ -7,6 +7,12 @@ namespace Soenneker.Railway.GraphQlClient;
 
 public sealed partial class SandboxCreateInput
 {
+    /// <summary>
+    /// Minutes of inactivity before the sandbox is destroyed. Any value &lt;= 0 means never idle out (plan-gated). Defaults to the plan's default idle timeout.
+    /// </summary>
+    [JsonPropertyName("destroyAfterIdleMinutes")]
+    public int? DestroyAfterIdleMinutes { get; init; }
+
     [JsonPropertyName("environmentId")]
     public string EnvironmentId { get; init; } = null!;
 
@@ -57,6 +63,12 @@ public sealed partial class SandboxCreateInput
     /// </summary>
     [JsonPropertyName("resources")]
     public SandboxResourcesInput? Resources { get; init; }
+
+    /// <summary>
+    /// Minutes of inactivity before the sandbox sleeps until its next exec, SSH session or HTTP request. Must be less than destroyAfterIdleMinutes; omit to never sleep.
+    /// </summary>
+    [JsonPropertyName("sleepAfterIdleMinutes")]
+    public int? SleepAfterIdleMinutes { get; init; }
 
     /// <summary>
     /// Fork an existing running sandbox in this environment. Mutually exclusive with template and image.

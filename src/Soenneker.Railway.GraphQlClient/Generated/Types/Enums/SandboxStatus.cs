@@ -13,6 +13,11 @@ public enum SandboxStatus
 
     FAILED,
 
-    RUNNING
+    RUNNING,
+
+    /// <summary>
+    /// Asleep after going idle. Its next exec, SSH session or HTTP request wakes it.
+    /// </summary>
+    SLEEPING
 
 }

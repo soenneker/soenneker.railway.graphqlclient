@@ -22,7 +22,7 @@ public sealed partial class GetResourceAccessRequestBuilder
     /// </summary>
     public ValueTask<GraphQlResponse<GetResourceAccessData>> Execute(GetResourceAccessVariables request, CancellationToken cancellationToken = default)
     {
-        const string gqlQuery = @"query GetResourceAccess($explicitResourceOwner: ExplicitOwnerInput!) { resourceAccess(explicitResourceOwner: $explicitResourceOwner) { deployment { disallowed } project { disallowed } } }";
+        const string gqlQuery = @"query GetResourceAccess($explicitResourceOwner: ExplicitOwnerInput!) { resourceAccess(explicitResourceOwner: $explicitResourceOwner) { deployment { disallowed limit { kind max used } } project { disallowed limit { kind max used } } } }";
         return _graphQlClient.Execute<GetResourceAccessData>(gqlQuery, request, cancellationToken);
     }
 

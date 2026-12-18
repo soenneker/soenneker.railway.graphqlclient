@@ -644,7 +644,7 @@ public sealed partial class Query
     public PublicStats PublicStats { get; init; } = null!;
 
     /// <summary>
-    /// Evaluates a RailQL expression over exactly one of an environment or a workspace. A query that fails to compile, resolve or run is an error with `extensions.code` `RAILQL_QUERY_ERROR` and its problems in `extensions.diagnostics`, each shaped like `RailqlDiagnostic`. A workspace's usage needs the agent dashboard; a caller without it gets `RAILQL_NOT_ENABLED`
+    /// Evaluates a RailQL expression over exactly one of an environment or a workspace. A query that fails to compile, resolve or run is an error with `extensions.code` `RAILQL_QUERY_ERROR` and its problems in `extensions.diagnostics`, each shaped like `RailqlDiagnostic`. A workspace's usage is not open to every account yet; a caller without it gets `RAILQL_NOT_ENABLED`
     /// </summary>
     [JsonPropertyName("railqlQuery")]
     public RailqlResult RailqlQuery { get; init; } = null!;

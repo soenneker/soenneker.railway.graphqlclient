@@ -12,6 +12,12 @@ public sealed partial class SandboxForkInput
     [JsonPropertyName("count")]
     public int? Count { get; init; }
 
+    /// <summary>
+    /// Minutes of inactivity before each copy is destroyed. Any value &lt;= 0 means never idle out (plan-gated). Defaults to the plan's default idle timeout.
+    /// </summary>
+    [JsonPropertyName("destroyAfterIdleMinutes")]
+    public int? DestroyAfterIdleMinutes { get; init; }
+
     [JsonPropertyName("environmentId")]
     public string EnvironmentId { get; init; } = null!;
 
@@ -44,5 +50,11 @@ public sealed partial class SandboxForkInput
     /// </summary>
     [JsonPropertyName("sandboxId")]
     public string SandboxId { get; init; } = null!;
+
+    /// <summary>
+    /// Minutes of inactivity before each copy sleeps until its next exec, SSH session or HTTP request. Must be less than destroyAfterIdleMinutes; omit to never sleep.
+    /// </summary>
+    [JsonPropertyName("sleepAfterIdleMinutes")]
+    public int? SleepAfterIdleMinutes { get; init; }
 
 }

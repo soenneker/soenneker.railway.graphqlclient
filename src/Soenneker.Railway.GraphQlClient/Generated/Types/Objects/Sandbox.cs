@@ -12,6 +12,12 @@ public sealed partial class Sandbox
     public DateTimeOffset CreatedAt { get; init; }
 
     /// <summary>
+    /// Minutes of inactivity before the sandbox is destroyed, or 0 if it never idles out. Null for a destroyed sandbox, or when it can't be read right now.
+    /// </summary>
+    [JsonPropertyName("destroyAfterIdleMinutes")]
+    public int? DestroyAfterIdleMinutes { get; init; }
+
+    /// <summary>
     /// Railway-provided public HTTP domains whose routes have been published.
     /// </summary>
     [JsonPropertyName("domains")]
@@ -30,7 +36,7 @@ public sealed partial class Sandbox
     public string Id { get; init; } = null!;
 
     /// <summary>
-    /// Minutes of inactivity before the sandbox is destroyed. 0 means it never idles out; null means unknown, including for a destroyed sandbox.
+    /// Minutes of inactivity before the sandbox is destroyed, or 0 if it never idles out. Null for a destroyed sandbox, or when it can't be read right now.
     /// </summary>
     [JsonPropertyName("idleTimeoutMinutes")]
     public int? IdleTimeoutMinutes { get; init; }
@@ -58,6 +64,12 @@ public sealed partial class Sandbox
 
     [JsonPropertyName("region")]
     public string Region { get; init; } = null!;
+
+    /// <summary>
+    /// Minutes of inactivity before the sandbox sleeps, or null if it never sleeps.
+    /// </summary>
+    [JsonPropertyName("sleepAfterIdleMinutes")]
+    public int? SleepAfterIdleMinutes { get; init; }
 
     [JsonPropertyName("status")]
     public SandboxStatus Status { get; init; }

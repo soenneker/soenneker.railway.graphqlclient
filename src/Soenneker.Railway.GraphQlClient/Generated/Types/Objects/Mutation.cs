@@ -332,6 +332,12 @@ public sealed partial class Mutation
     public DatabasePasswordResetResponse DatabasePasswordReset { get; init; } = null!;
 
     /// <summary>
+    /// Add the public read-only URL (`READONLY_DATABASE_PUBLIC_URL`) to a database, or to the pooler in front of it, that has the read-only credential and public access. The credential is never written with a public URL: this is the only way one comes to exist. Nothing is redeployed. Refused on a service with no public access and on an HA cluster. False when the service already had the URL.
+    /// </summary>
+    [JsonPropertyName("databaseReadOnlyPublicUrlAdd")]
+    public bool DatabaseReadOnlyPublicUrlAdd { get; init; }
+
+    /// <summary>
     /// Approves a deployment.
     /// </summary>
     [JsonPropertyName("deploymentApprove")]

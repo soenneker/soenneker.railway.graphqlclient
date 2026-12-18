@@ -22,7 +22,7 @@ public sealed partial class GetProjectResourceAccessRequestBuilder
     /// </summary>
     public ValueTask<GraphQlResponse<GetProjectResourceAccessData>> Execute(GetProjectResourceAccessVariables request, CancellationToken cancellationToken = default)
     {
-        const string gqlQuery = @"query GetProjectResourceAccess($projectId: String!) { projectResourceAccess(projectId: $projectId) { customDomain { disallowed } databaseDeployment { disallowed } deployment { disallowed } environment { disallowed } plugin { disallowed } sandbox { disallowed } } }";
+        const string gqlQuery = @"query GetProjectResourceAccess($projectId: String!) { projectResourceAccess(projectId: $projectId) { customDomain { disallowed limit { kind max used } } databaseDeployment { disallowed limit { kind max used } } deployment { disallowed limit { kind max used } } environment { disallowed limit { kind max used } } plugin { disallowed limit { kind max used } } sandbox { disallowed limit { kind max used } } } }";
         return _graphQlClient.Execute<GetProjectResourceAccessData>(gqlQuery, request, cancellationToken);
     }
 

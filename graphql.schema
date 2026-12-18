@@ -84,6 +84,10 @@ input AccessGroupUpdateInput {
 
 type AccessRule {
   disallowed: String
+  """
+  Set when a trial or Free workspace's project or service count is what refuses it.
+  """
+  limit: ResourceLimit
 }
 
 enum ActiveFeatureFlag {
@@ -98,11 +102,13 @@ enum ActiveFeatureFlag {
   CONNECTOR_TUNNELS
   CS_MCP_EXPRESS
   MAGIC_CONFIG
+  MCP_APPS
   PRIORITY_BOARDING
   RAILQL
   RAILWAY_AGENT_DASHBOARD
   RAILWAY_AUTOMATIONS
   TRACING
+  USAGE_RAILQL
   VERIFIERS
   VM_STORAGE_TRACES
 }
@@ -121,6 +127,7 @@ enum ActivePlatformFlag {
   CAC_T0_KILLSWITCH
   CANVAS_CROSS_ENV_GUARD_ENFORCE
   CLICKHOUSE_WORKSPACE_LIMIT_ENFORCE
+  CONNECTOR_TUNNELS_KILLSWITCH
   CS_MCP
   CS_MCP_EXPRESS
   CTRD_IMAGE_STORE_ROLLOUT
@@ -181,6 +188,7 @@ enum ActivePlatformFlag {
   SECRET_SCANNING_REVOKE
   SERVICEINSTANCE_DATALOADER_FOR_STATIC_URL
   SIGNAL_ROLLOUTS
+  SLIDING_BILLING_THRESHOLD
   SPLIT_USAGE_QUERIES
   SSH_ANON_PROVISIONING
   SSH_ANON_REFUSE_NO_PTY
@@ -192,6 +200,7 @@ enum ActivePlatformFlag {
   STRIPE_WEBHOOK_DISPUTE_CANCELLATION
   TRIAL_RELAY_MODEL_ALLOWLIST_KILLSWITCH
   UPDATED_VM_QUERIES
+  USAGE_RAILQL_ROLLOUT
   USAGE_SETTLED_DAY_CACHE
   VERIFIERS
   VM_COUPON_MIGRATION
@@ -784,6 +793,10 @@ type CloudAgent {
   """
   source: CloudAgentSource
   status: CloudAgentStatus!
+  """
+  Whether the caller may use this agent's chat: its owner, anyone with MEMBER access when it has no owner, and staff with an active sudo. The same answer cloudAgentHarnessToken gives this caller, so a client can show a teammate's chat as not theirs without asking for a token it would be refused.
+  """
+  viewerCanDrive: Boolean!
   """
   Where the agent's work stands: its most urgent session's status. Kept while the agent sleeps.
   """
@@ -1827,7 +1840,7 @@ input DatabasePasswordResetInput {
   databaseType: String!
   environmentId: String!
   """
-  Act on the database's read-only credential (the `READONLY_` variables) instead of the read and write one: adds it where the database has none, and gives it a new password where it has one. Either way the database redeploys; an HA cluster restarts its members one at a time and the call returns before that ends (`rotationInProgress`).
+  Act on the database's read-only credential (the `READONLY_` variables) instead of the read and write one: adds it where the database has none, and gives it a new password where it has one. PostgreSQL, and MySQL outside a cluster. A PostgreSQL database redeploys either way; an HA cluster restarts its members one at a time and the call returns before that ends (`rotationInProgress`). A MySQL database gets the user while it runs: adding restarts nothing, and a new password redeploys the database and the services that reference it.
   """
   readOnly: Boolean
   serviceId: String!
@@ -1848,6 +1861,11 @@ type DatabasePasswordRotationProgress {
   memberServiceId: String
   memberServiceName: String
   phase: String!
+}
+
+input DatabaseReadOnlyPublicUrlAddInput {
+  environmentId: String!
+  serviceId: String!
 }
 
 """
@@ -3402,6 +3420,10 @@ type Mutation {
   """
   databasePasswordReset(input: DatabasePasswordResetInput!): DatabasePasswordResetResponse!
   """
+  Add the public read-only URL (`READONLY_DATABASE_PUBLIC_URL`) to a database, or to the pooler in front of it, that has the read-only credential and public access. The credential is never written with a public URL: this is the only way one comes to exist. Nothing is redeployed. Refused on a service with no public access and on an HA cluster. False when the service already had the URL.
+  """
+  databaseReadOnlyPublicUrlAdd(input: DatabaseReadOnlyPublicUrlAddInput!): Boolean!
+  """
   Approves a deployment.
   """
   deploymentApprove(id: String!): Boolean!
@@ -4824,6 +4846,7 @@ enum PlatformFeatureFlag {
   CAC_T0_KILLSWITCH
   CANVAS_CROSS_ENV_GUARD_ENFORCE
   CLICKHOUSE_WORKSPACE_LIMIT_ENFORCE
+  CONNECTOR_TUNNELS_KILLSWITCH
   CS_MCP
   CS_MCP_EXPRESS
   CTRD_IMAGE_STORE_ROLLOUT
@@ -4884,6 +4907,7 @@ enum PlatformFeatureFlag {
   SECRET_SCANNING_REVOKE
   SERVICEINSTANCE_DATALOADER_FOR_STATIC_URL
   SIGNAL_ROLLOUTS
+  SLIDING_BILLING_THRESHOLD
   SPLIT_USAGE_QUERIES
   SSH_ANON_PROVISIONING
   SSH_ANON_REFUSE_NO_PTY
@@ -4895,6 +4919,7 @@ enum PlatformFeatureFlag {
   STRIPE_WEBHOOK_DISPUTE_CANCELLATION
   TRIAL_RELAY_MODEL_ALLOWLIST_KILLSWITCH
   UPDATED_VM_QUERIES
+  USAGE_RAILQL_ROLLOUT
   USAGE_SETTLED_DAY_CACHE
   VERIFIERS
   VM_COUPON_MIGRATION
@@ -6032,7 +6057,7 @@ type Query {
   """
   publicStats: PublicStats!
   """
-  Evaluates a RailQL expression over exactly one of an environment or a workspace. A query that fails to compile, resolve or run is an error with `extensions.code` `RAILQL_QUERY_ERROR` and its problems in `extensions.diagnostics`, each shaped like `RailqlDiagnostic`. A workspace's usage needs the agent dashboard; a caller without it gets `RAILQL_NOT_ENABLED`
+  Evaluates a RailQL expression over exactly one of an environment or a workspace. A query that fails to compile, resolve or run is an error with `extensions.code` `RAILQL_QUERY_ERROR` and its problems in `extensions.diagnostics`, each shaped like `RailqlDiagnostic`. A workspace's usage is not open to every account yet; a caller without it gets `RAILQL_NOT_ENABLED`
   """
   railqlQuery(endDate: DateTime, environmentId: String, histogram: RailqlHistogramInput, query: String!, rows: RailqlRowsInput, startDate: DateTime!, stepSeconds: Int, workspaceId: String): RailqlResult!
   """
@@ -7328,6 +7353,20 @@ type ResourceAccess {
   project: AccessRule!
 }
 
+"""
+A plan's count limit that refuses a create, and how much of it the workspace uses.
+"""
+type ResourceLimit {
+  kind: ResourceLimitKind!
+  max: Int!
+  used: Int!
+}
+
+enum ResourceLimitKind {
+  PROJECTS
+  SERVICES
+}
+
 enum ResourceOwnerType {
   WORKSPACE
 }
@@ -7375,6 +7414,10 @@ type SSHSignupTrial {
 type Sandbox {
   createdAt: DateTime!
   """
+  Minutes of inactivity before the sandbox is destroyed, or 0 if it never idles out. Null for a destroyed sandbox, or when it can't be read right now.
+  """
+  destroyAfterIdleMinutes: Int
+  """
   Railway-provided public HTTP domains whose routes have been published.
   """
   domains: [SandboxDomain!]!
@@ -7385,9 +7428,9 @@ type Sandbox {
   failureReason: SandboxFailureReason
   id: ID!
   """
-  Minutes of inactivity before the sandbox is destroyed. 0 means it never idles out; null means unknown, including for a destroyed sandbox.
+  Minutes of inactivity before the sandbox is destroyed, or 0 if it never idles out. Null for a destroyed sandbox, or when it can't be read right now.
   """
-  idleTimeoutMinutes: Int
+  idleTimeoutMinutes: Int @deprecated(reason: "Use destroyAfterIdleMinutes.")
   """
   The external registry image the sandbox booted from, as given at create (lowercased). Forks and checkpoint restores of it report null. Null for any other boot source.
   """
@@ -7402,6 +7445,10 @@ type Sandbox {
   """
   privateDomain: String
   region: String!
+  """
+  Minutes of inactivity before the sandbox sleeps, or null if it never sleeps.
+  """
+  sleepAfterIdleMinutes: Int
   status: SandboxStatus!
 }
 
@@ -7419,11 +7466,15 @@ type SandboxCheckpoint {
 }
 
 input SandboxCreateInput {
+  """
+  Minutes of inactivity before the sandbox is destroyed. Any value <= 0 means never idle out (plan-gated). Defaults to the plan's default idle timeout.
+  """
+  destroyAfterIdleMinutes: Int
   environmentId: String!
   """
   Minutes of inactivity before the sandbox is destroyed. Any value <= 0 means never idle out (plan-gated). Defaults to the plan's default idle timeout.
   """
-  idleTimeoutMinutes: Int
+  idleTimeoutMinutes: Int @deprecated(reason: "Use destroyAfterIdleMinutes.")
   """
   Boot from an image in an external registry (e.g. python:3.12-slim). Mutually exclusive with template and sourceSandboxId.
   """
@@ -7452,6 +7503,10 @@ input SandboxCreateInput {
   Creation-time CPU and memory, including for forks and checkpoint restores. Each omitted or null field uses the workspace's sandbox default; explicit values must not exceed its independent VM maximum.
   """
   resources: SandboxResourcesInput
+  """
+  Minutes of inactivity before the sandbox sleeps until its next exec, SSH session or HTTP request. Must be less than destroyAfterIdleMinutes; omit to never sleep.
+  """
+  sleepAfterIdleMinutes: Int
   """
   Fork an existing running sandbox in this environment. Mutually exclusive with template and image.
   """
@@ -7547,6 +7602,10 @@ input SandboxForkInput {
   How many copies, 1 to 10. Defaults to 1. Refused when the plan's running sandboxes have no room for them all.
   """
   count: Int
+  """
+  Minutes of inactivity before each copy is destroyed. Any value <= 0 means never idle out (plan-gated). Defaults to the plan's default idle timeout.
+  """
+  destroyAfterIdleMinutes: Int
   environmentId: String!
   """
   Retrying with the same key returns the same sandboxes and never forks again. The same key with a different request is refused with IDEMPOTENCY_CONFLICT. Kept for 24 hours.
@@ -7555,7 +7614,7 @@ input SandboxForkInput {
   """
   Minutes of inactivity before each copy is destroyed. Any value <= 0 means never idle out (plan-gated). Defaults to the plan's default idle timeout.
   """
-  idleTimeoutMinutes: Int
+  idleTimeoutMinutes: Int @deprecated(reason: "Use destroyAfterIdleMinutes.")
   """
   One copy is named this; several are named <name>-1 to <name>-<count>. 1 to 63 letters, digits, dots, dashes or underscores, starting with a letter or digit, derived names included. Defaults to <source name or short id>-fork-<n>, free in the environment. A taken or invalid name refuses the whole call before anything is copied.
   """
@@ -7568,6 +7627,10 @@ input SandboxForkInput {
   The running sandbox to fork, in this environment.
   """
   sandboxId: String!
+  """
+  Minutes of inactivity before each copy sleeps until its next exec, SSH session or HTTP request. Must be less than destroyAfterIdleMinutes; omit to never sleep.
+  """
+  sleepAfterIdleMinutes: Int
 }
 
 """
@@ -7652,6 +7715,10 @@ enum SandboxStatus {
   DESTROYING
   FAILED
   RUNNING
+  """
+  Asleep after going idle. Its next exec, SSH session or HTTP request wakes it.
+  """
+  SLEEPING
 }
 
 """
