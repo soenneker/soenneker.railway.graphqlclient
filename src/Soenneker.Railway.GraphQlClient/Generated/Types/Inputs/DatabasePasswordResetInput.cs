@@ -13,7 +13,7 @@ public sealed partial class DatabasePasswordResetInput
     public string EnvironmentId { get; init; } = null!;
 
     /// <summary>
-    /// Act on the database's read-only credential (the `READONLY_` variables) instead of the read and write one: adds it where the database has none, and gives it a new password where it has one. PostgreSQL, and MySQL outside a cluster. A PostgreSQL database redeploys either way; an HA cluster restarts its members one at a time and the call returns before that ends (`rotationInProgress`). A MySQL database gets the user while it runs: adding restarts nothing, and a new password redeploys the database and the services that reference it.
+    /// Act on the database's read-only credential (the `READONLY_` variables) instead of the read and write one: adds it where the database has none, and gives it a new password where it has one. PostgreSQL and MySQL. A PostgreSQL database redeploys either way; a PostgreSQL HA cluster restarts its members one at a time and the call returns before that ends (`rotationInProgress`). A MySQL database, cluster or not, gets the user while it runs and does not restart; a new password redeploys the services that reference it.
     /// </summary>
     [JsonPropertyName("readOnly")]
     public bool? ReadOnly { get; init; }
