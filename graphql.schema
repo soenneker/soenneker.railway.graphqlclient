@@ -131,6 +131,7 @@ enum ActivePlatformFlag {
   CS_MCP
   CS_MCP_EXPRESS
   CTRD_IMAGE_STORE_ROLLOUT
+  CVE_SHADOW_READS
   DEFAULT_USAGE_ALERTS
   DEK_REGISTRY_CACHE
   DEK_REGISTRY_RECORD_ON_MISS
@@ -793,6 +794,10 @@ type CloudAgent {
   """
   source: CloudAgentSource
   status: CloudAgentStatus!
+  """
+  Temporary volumes attached to this cloud agent. Empty for personal agents owned by another member.
+  """
+  tempVolumes: [SandboxTempVolume!]!
   """
   Whether the caller may use this agent's chat: its owner, anyone with MEMBER access when it has no owner, and staff with an active sudo. The same answer cloudAgentHarnessToken gives this caller, so a client can show a teammate's chat as not theirs without asking for a token it would be refused.
   """
@@ -3384,6 +3389,10 @@ type Mutation {
   """
   cloudAgentTaskRespond(input: CloudAgentTaskRespondInput!): CloudAgentTaskRespondResult!
   """
+  Promote a cloud agent temporary volume at mountPath into an independent, unattached permanent project volume in the same environment and region. Crash-consistent copy; the cloud agent and its temporary volume stay intact, and the promoted volume becomes visible under ordinary project and environment permissions and is billed separately.
+  """
+  cloudAgentTempVolumePromote(cloudAgentId: ID!, environmentId: ID!, mountPath: String!): Volume!
+  """
   Restore an archived cloud agent. Requires permission to manage the agent.
   """
   cloudAgentUnarchive(id: ID!): Boolean!
@@ -3895,6 +3904,10 @@ type Mutation {
   Extend a sandbox's lifetime.
   """
   sandboxHeartbeat(environmentId: String!, id: String!): Sandbox
+  """
+  Promote a sandbox temporary volume at mountPath into an independent, unattached permanent project volume in the same environment and region. Crash-consistent copy; the sandbox and its temporary volume stay intact, and the promoted volume becomes visible under ordinary project and environment permissions and is billed separately.
+  """
+  sandboxTempVolumePromote(environmentId: String!, mountPath: String!, sandboxId: String!): Volume!
   """
   Build a sandbox template into a bootable checkpoint.
   """
@@ -4850,6 +4863,7 @@ enum PlatformFeatureFlag {
   CS_MCP
   CS_MCP_EXPRESS
   CTRD_IMAGE_STORE_ROLLOUT
+  CVE_SHADOW_READS
   DEFAULT_USAGE_ALERTS
   DEK_REGISTRY_CACHE
   DEK_REGISTRY_RECORD_ON_MISS
@@ -7450,6 +7464,10 @@ type Sandbox {
   """
   sleepAfterIdleMinutes: Int
   status: SandboxStatus!
+  """
+  Temporary volumes attached to this sandbox.
+  """
+  tempVolumes: [SandboxTempVolume!]!
 }
 
 """
@@ -7722,6 +7740,24 @@ enum SandboxStatus {
 }
 
 """
+One temporary volume attached to a sandbox or cloud agent.
+"""
+type SandboxTempVolume {
+  """
+  Absolute mount path inside the sandbox or cloud agent.
+  """
+  mountPath: String!
+  """
+  Declared size in decimal MB for a fresh temporary volume. Null for forked temporary volumes whose capacity is resolved on demand.
+  """
+  sizeMb: Int
+  """
+  Current lifecycle state of the temporary volume.
+  """
+  state: SandboxTempVolumeState!
+}
+
+"""
 A temporary RBS volume mounted into the sandbox for its lifetime. Specify mountPath and exactly one of sizeMb or forkOfVolumeId.
 """
 input SandboxTempVolumeInput {
@@ -7737,6 +7773,36 @@ input SandboxTempVolumeInput {
   Size in decimal MB for a fresh temporary volume. Must be positive and at most the plan's volume size limit. Mutually exclusive with forkOfVolumeId.
   """
   sizeMb: Int
+}
+
+"""
+Lifecycle state of a temporary volume attached to a sandbox.
+"""
+enum SandboxTempVolumeState {
+  """
+  The temporary volume has been deleted.
+  """
+  DELETED
+  """
+  The temporary volume is being deleted.
+  """
+  DELETING
+  """
+  A copy of the temporary volume is currently being promoted to a permanent project volume.
+  """
+  PROMOTING
+  """
+  The temporary volume is being provisioned.
+  """
+  PROVISIONING
+  """
+  The temporary volume is ready and mounted.
+  """
+  READY
+  """
+  The temporary volume's current state could not be read.
+  """
+  UNKNOWN
 }
 
 """

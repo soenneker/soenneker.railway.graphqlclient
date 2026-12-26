@@ -22,7 +22,7 @@ public sealed partial class SandboxDestroyRequestBuilder
     /// </summary>
     public ValueTask<GraphQlResponse<SandboxDestroyData>> Execute(SandboxDestroyVariables request, CancellationToken cancellationToken = default)
     {
-        const string gqlQuery = @"mutation SandboxDestroy($environmentId: String!, $id: String!) { sandboxDestroy(environmentId: $environmentId, id: $id) { createdAt destroyAfterIdleMinutes domains { domain port prefix } environmentId failureReason id idleTimeoutMinutes image name networkIsolation privateDomain region sleepAfterIdleMinutes status } }";
+        const string gqlQuery = @"mutation SandboxDestroy($environmentId: String!, $id: String!) { sandboxDestroy(environmentId: $environmentId, id: $id) { createdAt destroyAfterIdleMinutes domains { domain port prefix } environmentId failureReason id idleTimeoutMinutes image name networkIsolation privateDomain region sleepAfterIdleMinutes status tempVolumes { mountPath sizeMb state } } }";
         return _graphQlClient.Execute<SandboxDestroyData>(gqlQuery, request, cancellationToken);
     }
 

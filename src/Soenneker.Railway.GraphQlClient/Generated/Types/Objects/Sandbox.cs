@@ -74,4 +74,10 @@ public sealed partial class Sandbox
     [JsonPropertyName("status")]
     public SandboxStatus Status { get; init; }
 
+    /// <summary>
+    /// Temporary volumes attached to this sandbox.
+    /// </summary>
+    [JsonPropertyName("tempVolumes")]
+    public List<SandboxTempVolume> TempVolumes { get; init; } = [];
+
 }

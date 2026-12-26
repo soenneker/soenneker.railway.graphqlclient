@@ -93,6 +93,12 @@ public sealed partial class CloudAgent
     public CloudAgentStatus Status { get; init; }
 
     /// <summary>
+    /// Temporary volumes attached to this cloud agent. Empty for personal agents owned by another member.
+    /// </summary>
+    [JsonPropertyName("tempVolumes")]
+    public List<SandboxTempVolume> TempVolumes { get; init; } = [];
+
+    /// <summary>
     /// Whether the caller may use this agent's chat: its owner, anyone with MEMBER access when it has no owner, and staff with an active sudo. The same answer cloudAgentHarnessToken gives this caller, so a client can show a teammate's chat as not theirs without asking for a token it would be refused.
     /// </summary>
     [JsonPropertyName("viewerCanDrive")]

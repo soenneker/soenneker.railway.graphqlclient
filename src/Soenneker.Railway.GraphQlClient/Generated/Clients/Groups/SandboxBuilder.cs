@@ -23,5 +23,7 @@ public sealed partial class SandboxBuilder
 
     public SandboxHeartbeatRequestBuilder Heartbeat => new SandboxHeartbeatRequestBuilder(_graphQlClient);
 
+    public SandboxTempVolumePromoteRequestBuilder TempVolumePromote => new SandboxTempVolumePromoteRequestBuilder(_graphQlClient);
+
     public SandboxTemplateBuildRequestBuilder TemplateBuild => new SandboxTemplateBuildRequestBuilder(_graphQlClient);
 }

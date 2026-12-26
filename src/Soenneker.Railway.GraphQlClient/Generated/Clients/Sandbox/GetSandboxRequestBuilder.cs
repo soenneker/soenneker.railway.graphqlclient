@@ -22,7 +22,7 @@ public sealed partial class GetSandboxRequestBuilder
     /// </summary>
     public ValueTask<GraphQlResponse<GetSandboxData>> Execute(GetSandboxVariables request, CancellationToken cancellationToken = default)
     {
-        const string gqlQuery = @"query GetSandbox($environmentId: String!, $id: String!) { sandbox(environmentId: $environmentId, id: $id) { createdAt destroyAfterIdleMinutes domains { domain port prefix } environmentId failureReason id idleTimeoutMinutes image name networkIsolation privateDomain region sleepAfterIdleMinutes status } }";
+        const string gqlQuery = @"query GetSandbox($environmentId: String!, $id: String!) { sandbox(environmentId: $environmentId, id: $id) { createdAt destroyAfterIdleMinutes domains { domain port prefix } environmentId failureReason id idleTimeoutMinutes image name networkIsolation privateDomain region sleepAfterIdleMinutes status tempVolumes { mountPath sizeMb state } } }";
         return _graphQlClient.Execute<GetSandboxData>(gqlQuery, request, cancellationToken);
     }
 

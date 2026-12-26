@@ -278,6 +278,12 @@ public sealed partial class Mutation
     public CloudAgentTaskRespondResult CloudAgentTaskRespond { get; init; } = null!;
 
     /// <summary>
+    /// Promote a cloud agent temporary volume at mountPath into an independent, unattached permanent project volume in the same environment and region. Crash-consistent copy; the cloud agent and its temporary volume stay intact, and the promoted volume becomes visible under ordinary project and environment permissions and is billed separately.
+    /// </summary>
+    [JsonPropertyName("cloudAgentTempVolumePromote")]
+    public Volume CloudAgentTempVolumePromote { get; init; } = null!;
+
+    /// <summary>
     /// Restore an archived cloud agent. Requires permission to manage the agent.
     /// </summary>
     [JsonPropertyName("cloudAgentUnarchive")]
@@ -1044,6 +1050,12 @@ public sealed partial class Mutation
     /// </summary>
     [JsonPropertyName("sandboxHeartbeat")]
     public Sandbox? SandboxHeartbeat { get; init; }
+
+    /// <summary>
+    /// Promote a sandbox temporary volume at mountPath into an independent, unattached permanent project volume in the same environment and region. Crash-consistent copy; the sandbox and its temporary volume stay intact, and the promoted volume becomes visible under ordinary project and environment permissions and is billed separately.
+    /// </summary>
+    [JsonPropertyName("sandboxTempVolumePromote")]
+    public Volume SandboxTempVolumePromote { get; init; } = null!;
 
     /// <summary>
     /// Build a sandbox template into a bootable checkpoint.

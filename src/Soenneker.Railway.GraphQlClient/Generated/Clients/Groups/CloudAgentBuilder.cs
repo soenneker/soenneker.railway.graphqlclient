@@ -43,6 +43,8 @@ public sealed partial class CloudAgentBuilder
 
     public CloudAgentStateReportRequestBuilder StateReport => new CloudAgentStateReportRequestBuilder(_graphQlClient);
 
+    public CloudAgentTempVolumePromoteRequestBuilder TempVolumePromote => new CloudAgentTempVolumePromoteRequestBuilder(_graphQlClient);
+
     public CloudAgentUnarchiveRequestBuilder Unarchive => new CloudAgentUnarchiveRequestBuilder(_graphQlClient);
 
     public CloudAgentWakeRequestBuilder Wake => new CloudAgentWakeRequestBuilder(_graphQlClient);
