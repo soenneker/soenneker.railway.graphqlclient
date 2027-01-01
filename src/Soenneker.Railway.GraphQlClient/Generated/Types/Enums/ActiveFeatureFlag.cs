@@ -43,6 +43,8 @@ public enum ActiveFeatureFlag
 
     VERIFIERS,
 
+    VMONLYDEPLOYS,
+
     VMSTORAGETRACES
 
 }
